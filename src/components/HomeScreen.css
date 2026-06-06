@@ -17,7 +17,7 @@
   transform: translateX(-50%);
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(0, 130, 95, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(194, 247, 61, 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -140,8 +140,9 @@
 
 .home-hero-x {
   font-size: 16px;
-  color: var(--green);
-  font-weight: 600;
+  color: var(--lime);
+  font-weight: 700;
+  -webkit-text-stroke: 0.6px var(--ink);
 }
 
 .home-hero-desc {
@@ -165,10 +166,10 @@
   max-width: 320px;
   padding: 16px 32px;
   background: var(--green);
-  color: white;
+  color: var(--lime);
   border-radius: var(--radius-full);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -2,8 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import './VideoPane.css';
 
 export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camOn, color, videoStream }) {
-  const accentColor = color === 'green' ? '#00825F' : '#7f77dd';
-  const accentGlow = color === 'green' ? 'rgba(0,130,95,0.4)' : 'rgba(127,119,221,0.4)';
+  const accentColor = color === 'green' ? '#c2f73d' : '#26262a';
+  const accentGlow = color === 'green' ? 'rgba(194, 247, 61,0.4)' : 'rgba(38,38,42,0.3)';
   const videoRef = useRef(null);
 
   // Attach video stream to <video> element
@@ -30,7 +30,8 @@ export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camO
               />
             ) : (
               <div className="video-pane-avatar-large" style={{
-                background: `linear-gradient(135deg, ${accentColor}, ${color === 'green' ? '#00a87a' : '#9b94e8'})`
+                background: `linear-gradient(135deg, ${accentColor}, ${color === 'green' ? '#9fd80f' : '#3c3c42'})`,
+                color: color === 'green' ? '#0d0d0d' : '#ffffff'
               }}>
                 {name[0]}
               </div>

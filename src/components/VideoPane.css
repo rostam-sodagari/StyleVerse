@@ -67,7 +67,7 @@
 .video-pane-lucy-badge {
   font-size: 10px;
   font-weight: 600;
-  color: var(--green-light);
+  color: var(--lime);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -76,7 +76,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--lime);
   animation: pulse 2s infinite;
 }
 
@@ -160,14 +160,14 @@
 }
 
 .video-pane-love--active {
-  background: rgba(0, 130, 95, 0.15);
-  border-color: var(--green);
-  color: var(--green-light);
+  background: rgba(194, 247, 61, 0.18);
+  border-color: var(--lime);
+  color: var(--ink);
   animation: heartbeat 0.6s ease;
 }
 
 .video-pane-love--friend {
-  background: rgba(127, 119, 221, 0.15);
+  background: rgba(38, 38, 42, 0.12);
   border-color: var(--purple);
   color: var(--purple-light);
   cursor: default;

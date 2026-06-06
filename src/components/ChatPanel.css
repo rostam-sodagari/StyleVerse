@@ -51,12 +51,12 @@
 }
 
 .chat-msg-bubble--you {
-  background: rgba(0, 130, 95, 0.2);
+  background: rgba(194, 247, 61, 0.2);
   border-bottom-right-radius: 4px;
 }
 
 .chat-msg-bubble--friend {
-  background: rgba(127, 119, 221, 0.2);
+  background: rgba(38, 38, 42, 0.1);
   border-bottom-left-radius: 4px;
 }
 
@@ -127,15 +127,15 @@
 }
 
 .chat-input:focus {
-  border-color: var(--green);
+  border-color: var(--lime);
 }
 
 .chat-send-btn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--green);
-  color: white;
+  background: var(--lime);
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,7 +144,7 @@
 }
 
 .chat-send-btn:hover:not(:disabled) {
-  background: var(--green-light);
+  background: var(--lime-light);
 }
 
 .chat-send-btn:disabled {

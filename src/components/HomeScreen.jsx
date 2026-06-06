@@ -10,11 +10,11 @@ export default function HomeScreen({ onShopWithFriend }) {
           <div className="home-logo">
             <div className="home-logo-icon">
               <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="4" y="12" width="32" height="24" rx="4" fill="#00825F" opacity="0.2"/>
-                <path d="M12 12L14 36M28 12L26 36" stroke="#00825F" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M8 12H32" stroke="#00825F" strokeWidth="2" strokeLinecap="round"/>
-                <circle cx="20" cy="8" r="4" fill="#00825F"/>
-                <path d="M16 36H24" stroke="#00825F" strokeWidth="2" strokeLinecap="round" opacity="0.5"/>
+                <rect x="4" y="12" width="32" height="24" rx="4" fill="#c2f73d" opacity="0.35"/>
+                <path d="M12 12L14 36M28 12L26 36" stroke="#0d0d0d" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M8 12H32" stroke="#0d0d0d" strokeWidth="2" strokeLinecap="round"/>
+                <circle cx="20" cy="8" r="4" fill="#c2f73d" stroke="#0d0d0d" strokeWidth="1.5"/>
+                <path d="M16 36H24" stroke="#0d0d0d" strokeWidth="2" strokeLinecap="round" opacity="0.5"/>
               </svg>
             </div>
             <span className="home-logo-text">StyleVerse</span>
@@ -26,7 +26,7 @@ export default function HomeScreen({ onShopWithFriend }) {
           <div className="home-hero-visual">
             <div className="home-hero-phone home-hero-phone--left">
               <div className="home-hero-avatar">
-                <div className="home-hero-avatar-inner" style={{ background: 'linear-gradient(135deg, #00825F 0%, #00a87a 100%)' }}>
+                <div className="home-hero-avatar-inner" style={{ background: 'linear-gradient(135deg, #c2f73d 0%, #9fd80f 100%)', color: '#0d0d0d' }}>
                   <span>R</span>
                 </div>
                 <div className="home-hero-outfit-tag">Midi Wrap Dress</div>
@@ -40,7 +40,7 @@ export default function HomeScreen({ onShopWithFriend }) {
             </div>
             <div className="home-hero-phone home-hero-phone--right">
               <div className="home-hero-avatar">
-                <div className="home-hero-avatar-inner" style={{ background: 'linear-gradient(135deg, #7f77dd 0%, #9b94e8 100%)' }}>
+                <div className="home-hero-avatar-inner" style={{ background: 'linear-gradient(135deg, #26262a 0%, #3c3c42 100%)' }}>
                   <span>R</span>
                 </div>
                 <div className="home-hero-outfit-tag">Linen Blazer</div>

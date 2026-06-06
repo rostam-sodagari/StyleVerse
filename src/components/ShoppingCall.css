@@ -72,7 +72,7 @@
   letter-spacing: 0.5px;
   padding: 3px 10px;
   border-radius: var(--radius-full);
-  background: rgba(0, 130, 95, 0.12);
+  background: rgba(194, 247, 61, 0.12);
   color: var(--green);
   display: flex;
   align-items: center;
@@ -108,7 +108,7 @@
 }
 
 .lucy-badge--timer {
-  background: rgba(0, 130, 95, 0.18);
+  background: rgba(194, 247, 61, 0.18);
   font-variant-numeric: tabular-nums;
 }
 
@@ -199,8 +199,8 @@
   justify-content: space-between;
   padding: 10px 16px;
   margin: 0 8px;
-  background: rgba(0, 130, 95, 0.1);
-  border: 1px solid var(--green);
+  background: rgba(194, 247, 61, 0.1);
+  border: 1px solid var(--lime);
   border-radius: var(--radius-md);
   animation: slideUp 0.3s ease-out;
   gap: 12px;
@@ -231,7 +231,7 @@
 .call-buy-now-btn {
   padding: 10px 24px;
   background: var(--green);
-  color: white;
+  color: var(--lime);
   border-radius: var(--radius-full);
   font-size: 14px;
   font-weight: 700;

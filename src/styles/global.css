@@ -1,22 +1,28 @@
 :root {
   --bg: #ffffff;
-  --bg-elevated: #f7f7f7;
-  --bg-card: #f0f0f0;
-  --bg-hover: #e8e8e8;
-  --green: #00825F;
-  --green-light: #00a87a;
-  --green-glow: rgba(0, 130, 95, 0.2);
-  --purple: #7f77dd;
-  --purple-light: #9b94e8;
-  --purple-glow: rgba(127, 119, 221, 0.2);
-  --text-primary: #1a1a1a;
-  --text-secondary: #555555;
-  --text-muted: #999999;
-  --border: #e0e0e0;
-  --danger: #e63946;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --bg-elevated: #f4f4f5;
+  --bg-card: #eeeef0;
+  --bg-hover: #e5e5e8;
+  /* ZYMIX brand */
+  --ink: #0d0d0d;
+  --lime: #c2f73d;
+  --lime-light: #d4fa61;
+  /* --green is the primary ACTION color = ink/black (ZYMIX CTA) */
+  --green: #0d0d0d;
+  --green-light: #232323;
+  --green-glow: rgba(194, 247, 61, 0.45);
+  /* secondary (friend) accent = neutral dark to stay on-palette */
+  --purple: #26262a;
+  --purple-light: #3c3c42;
+  --purple-glow: rgba(38, 38, 42, 0.25);
+  --text-primary: #0d0d0d;
+  --text-secondary: #5b5b60;
+  --text-muted: #9a9aa0;
+  --border: #e6e6e9;
+  --danger: #ff4d4f;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
   --radius-full: 9999px;
 }
 
@@ -33,9 +39,16 @@ html, body {
   background: var(--bg);
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+/* ZYMIX: bold, tight, geometric headings */
+h1, h2, h3, h4 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.03em;
 }
 
 #root {

@@ -37,12 +37,13 @@
 }
 
 .shelf-item--active {
-  border-color: var(--green);
-  background: rgba(0, 130, 95, 0.08);
+  border-color: var(--lime);
+  background: rgba(194, 247, 61, 0.14);
 }
 
 .shelf-item--active .shelf-item-name {
-  color: var(--green-light);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .shelf-item-image {

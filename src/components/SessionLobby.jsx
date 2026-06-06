@@ -64,7 +64,7 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
 
         <div className="lobby-visual">
           <div className="lobby-user lobby-user--you">
-            <div className="lobby-user-avatar" style={{ background: 'linear-gradient(135deg, #00825F, #00a87a)' }}>
+            <div className="lobby-user-avatar" style={{ background: 'linear-gradient(135deg, #c2f73d, #9fd80f)', color: '#0d0d0d' }}>
               Y
             </div>
             <span className="lobby-user-label">You</span>
@@ -76,7 +76,7 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
             <div className="lobby-connector-line" />
           </div>
           <div className="lobby-user lobby-user--friend">
-            <div className="lobby-user-avatar" style={{ background: 'linear-gradient(135deg, #7f77dd, #9b94e8)' }}>
+            <div className="lobby-user-avatar" style={{ background: 'linear-gradient(135deg, #26262a, #3c3c42)' }}>
               ?
             </div>
             <span className="lobby-user-label">Friend</span>

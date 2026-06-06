@@ -11,7 +11,7 @@ export default function BothLoveIt({ product, onBuy, onDismiss }) {
       left: Math.random() * 100,
       delay: Math.random() * 0.5,
       duration: 1.5 + Math.random() * 1,
-      color: ['#00825F', '#00a87a', '#7f77dd', '#9b94e8', '#ffd700', '#ff6b9d'][Math.floor(Math.random() * 6)],
+      color: ['#c2f73d', '#9fd80f', '#0d0d0d', '#ffffff', '#ffd700', '#ff6b9d'][Math.floor(Math.random() * 6)],
       size: 4 + Math.random() * 8,
     }));
     setConfetti(pieces);
