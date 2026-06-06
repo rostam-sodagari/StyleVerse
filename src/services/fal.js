@@ -1,0 +1,312 @@
+import { fal } from '@fal-ai/client';
+
+const FAL_KEY = import.meta.env.VITE_FAL_KEY;
+
+fal.config({
+  credentials: FAL_KEY,
+});
+
+const LUCY_ENDPOINT = 'decart/lucy2-vton/realtime';
+
+const DEFAULT_PROMPT =
+  'Substitute the current top with the outfit from the reference image, matching its color, material, and fit';
+
+/**
+ * Get a temporary auth token from fal.ai for realtime WebSocket connections.
+ * Proxied through Vite (/api/fal -> https://rest.fal.ai) to avoid CORS in the browser.
+ */
+async function getFalToken(appId) {
+  // appId arrives as a full endpoint path e.g. "decart/lucy2-vton/realtime".
+  // fal's /tokens/ endpoint wants the app alias ("lucy2-vton") in allowed_apps.
+  const parts = appId.split('/');
+  const alias = parts.length >= 2 ? parts[1] : appId;
+
+  const res = await fetch('/api/fal/tokens/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Key ${FAL_KEY}`,
+    },
+    body: JSON.stringify({
+      allowed_apps: [alias],
+      token_expiration: 120,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Failed to get fal token: ${err}`);
+  }
+
+  // The endpoint returns the token as a bare JSON string (older proxies wrap it in { detail }).
+  const data = await res.json();
+  if (typeof data === 'string') return data;
+  return data.token || data.key || data.detail;
+}
+
+/**
+ * Upload a local image file to fal.ai storage and return a public URL.
+ * Lucy needs publicly accessible URLs — localhost paths won't work.
+ */
+export async function uploadGarmentImage(path) {
+  // If already a full URL (http/https), return as-is
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+
+  if (!path) return null;
+
+  try {
+    console.log('[Lucy] Fetching local image:', path);
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`Failed to fetch ${path}: ${response.status}`);
+
+    const blob = await response.blob();
+    console.log('[Lucy] Image fetched:', blob.size, 'bytes, type:', blob.type);
+
+    const file = new File([blob], 'garment.png', { type: blob.type || 'image/png' });
+
+    console.log('[Lucy] Uploading to fal.ai storage...');
+    const url = await fal.storage.upload(file);
+    console.log('[Lucy] Upload complete:', url);
+    return url;
+  } catch (err) {
+    console.error('[Lucy] Upload FAILED:', err);
+    return null;
+  }
+}
+
+/**
+ * Wait until ICE candidate gathering finishes, so we can send ONE offer that
+ * already contains all candidates (non-trickle). The fal realtime channel only
+ * keeps the latest enqueued message, so sending candidates separately is unreliable.
+ */
+function waitForIceGathering(pc, timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    if (pc.iceGatheringState === 'complete') {
+      resolve();
+      return;
+    }
+    const check = () => {
+      if (pc.iceGatheringState === 'complete') {
+        pc.removeEventListener('icegatheringstatechange', check);
+        resolve();
+      }
+    };
+    pc.addEventListener('icegatheringstatechange', check);
+    // Safety net: don't wait forever for a slow/blocked TURN candidate
+    setTimeout(resolve, timeoutMs);
+  });
+}
+
+/**
+ * Connect to Lucy AI for real-time WebRTC virtual try-on.
+ *
+ * Protocol (confirmed from the live server's first message `{ type: 'iceservers' }`):
+ *   1. Open the realtime channel — the FIRST send() is what opens the socket, so we
+ *      send a small kick; the server then replies with `{ type: 'iceservers' }`.
+ *   2. Build an RTCPeerConnection with those ICE servers, add the camera tracks.
+ *   3. Create an SDP offer, wait for ICE gathering, and send ONE offer message
+ *      (with the prompt + garment reference) — non-trickle, since this channel
+ *      only delivers the latest enqueued message.
+ *   4. Receive the SDP answer, set it as the remote description.
+ *   5. Lucy's transformed video arrives via pc.ontrack -> onStream().
+ *   6. Changing outfit = send a control message with a new reference_image_url.
+ */
+export function createLucyConnection({ cameraStream, outfitPrompt, garmentImageUrl, onStream, onError, onStatusChange, onLog }) {
+  let peerConnection = null;
+  let falConnection = null;
+  let currentGarmentUrl = garmentImageUrl;
+  let currentPrompt = outfitPrompt;
+  let active = false;
+  let offerSent = false;
+  let closed = false;
+
+  const setStatus = (status) => { if (onStatusChange) onStatusChange(status); };
+  const log = (msg) => { console.log('[Lucy]', msg); if (onLog) onLog(msg); };
+
+  // The offer is pure WebRTC signaling — the prompt + garment must be sent as a
+  // SEPARATE application message. (extra="allow" lets both share the channel.)
+  const sendOutfitParams = () => {
+    if (!falConnection) return;
+    falConnection.send({
+      prompt: currentPrompt || DEFAULT_PROMPT,
+      reference_image_url: currentGarmentUrl || '',
+    });
+    log('Outfit params sent → ' + (currentGarmentUrl ? currentGarmentUrl.slice(0, 60) + '…' : 'none'));
+  };
+
+  setStatus('connecting');
+  log('Opening realtime connection to Lucy…');
+
+  async function setupPeerConnection(iceServers) {
+    if (peerConnection || closed) return; // only build once
+    try {
+      peerConnection = new RTCPeerConnection({ iceServers });
+      log('Peer connection created');
+
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => {
+          peerConnection.addTrack(track, cameraStream);
+          log(`Added ${track.kind} track`);
+        });
+      } else {
+        log('⚠️ No camera stream available');
+      }
+
+      // Lucy's transformed video
+      peerConnection.ontrack = (event) => {
+        const stream = event.streams[0];
+        log(`🎯 ontrack fired (kind=${event.track.kind})`);
+        if (stream) {
+          const wasActive = active;
+          active = true;
+          setStatus('active');
+          log('Lucy stream is LIVE ✅');
+          if (onStream) onStream(stream);
+          // Now that media is flowing, push the selected garment + prompt.
+          if (!wasActive) sendOutfitParams();
+        }
+      };
+
+      peerConnection.onconnectionstatechange = () => {
+        log('Connection state: ' + peerConnection.connectionState);
+        if (peerConnection.connectionState === 'connected') {
+          active = true;
+          setStatus('active');
+        } else if (
+          peerConnection.connectionState === 'failed' ||
+          peerConnection.connectionState === 'disconnected'
+        ) {
+          setStatus('error');
+          log('❌ Connection ' + peerConnection.connectionState);
+        }
+      };
+
+      // Non-trickle: gather all candidates, then send a single offer
+      log('Creating SDP offer…');
+      const offer = await peerConnection.createOffer({
+        offerToReceiveVideo: true,
+        offerToReceiveAudio: false,
+      });
+      await peerConnection.setLocalDescription(offer);
+      await waitForIceGathering(peerConnection);
+
+      if (closed || !falConnection || offerSent) return;
+      offerSent = true;
+      falConnection.send({
+        type: 'offer',
+        sdp: peerConnection.localDescription.sdp,
+        prompt: currentPrompt || DEFAULT_PROMPT,
+        reference_image_url: currentGarmentUrl || '',
+      });
+      log('Offer sent → waiting for answer…');
+    } catch (err) {
+      console.error('[Lucy] Peer setup failed:', err);
+      setStatus('error');
+      log('❌ Peer setup failed: ' + err.message);
+      if (onError) onError(err);
+    }
+  }
+
+  falConnection = fal.realtime.connect(LUCY_ENDPOINT, {
+    connectionKey: 'lucy-vton-' + Date.now(),
+    throttleInterval: 128,
+    maxBuffering: 2,
+
+    tokenProvider: async (appId) => {
+      try {
+        log('Fetching auth token…');
+        const token = await getFalToken(appId);
+        log('Auth token received ✅');
+        return token;
+      } catch (err) {
+        log('❌ Auth token failed: ' + err.message);
+        throw err;
+      }
+    },
+
+    onResult: async (result) => {
+      if (!result) return;
+
+      // Step 1 response: ICE servers -> build the peer connection
+      if (result.type === 'iceservers') {
+        const iceServers = result.iceservers || [{ urls: 'stun:stun.l.google.com:19302' }];
+        log('ICE servers received → building WebRTC peer');
+        await setupPeerConnection(iceServers);
+        return;
+      }
+
+      // SDP answer
+      const answerSdp = result.sdp || result.answer;
+      if ((result.type === 'answer' || result.sdp) && answerSdp && peerConnection) {
+        try {
+          await peerConnection.setRemoteDescription(
+            new RTCSessionDescription({ type: 'answer', sdp: answerSdp })
+          );
+          log('Answer applied — remote description set ✅');
+        } catch (err) {
+          console.error('[Lucy] setRemoteDescription failed:', err);
+          setStatus('error');
+          log('❌ Answer failed: ' + err.message);
+          if (onError) onError(err);
+        }
+        return;
+      }
+
+      // Remote ICE candidate (server -> client receive is reliable)
+      if (result.candidate && peerConnection) {
+        try {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(result.candidate));
+        } catch (err) {
+          console.warn('[Lucy] addIceCandidate failed:', err);
+        }
+        return;
+      }
+
+      console.log('[Lucy] Other result:', result.type, Object.keys(result).join(','));
+    },
+
+    onError: (error) => {
+      console.error('[Lucy] realtime error:', error);
+      setStatus('error');
+      log('❌ Realtime error: ' + (error?.message || 'connection failed'));
+      if (onError) onError(error);
+    },
+  });
+
+  // Kick the socket open. The server sends `iceservers` on connect regardless of
+  // payload; without a first send() the fal client never opens the WebSocket.
+  log('Requesting WebRTC config…');
+  falConnection.send({ type: 'connect' });
+
+  return {
+    /**
+     * Swap outfit. Updates the desired outfit immediately (so a pending offer
+     * carries it) and, once media is live, sends a control message to change it.
+     */
+    swapOutfit(prompt, garmentImageUrl) {
+      currentPrompt = prompt || currentPrompt;
+      currentGarmentUrl = garmentImageUrl;
+      if (active) {
+        sendOutfitParams();
+      } else {
+        // Not live yet — ontrack will push the latest values once media flows.
+        log('Outfit queued — will apply once Lucy connects');
+      }
+    },
+
+    close() {
+      closed = true;
+      if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+      }
+      if (falConnection) {
+        falConnection.close();
+        falConnection = null;
+      }
+      setStatus('idle');
+    },
+  };
+}

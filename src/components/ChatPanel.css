@@ -1,0 +1,153 @@
+.chat {
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  max-height: 200px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 120px;
+  min-height: 60px;
+}
+
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-msg--system {
+  align-items: center;
+}
+
+.chat-msg--you {
+  align-items: flex-end;
+}
+
+.chat-msg--friend {
+  align-items: flex-start;
+}
+
+.chat-msg-system {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 2px 0;
+}
+
+.chat-msg-bubble {
+  max-width: 80%;
+  padding: 6px 12px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-msg-bubble--you {
+  background: rgba(0, 130, 95, 0.2);
+  border-bottom-right-radius: 4px;
+}
+
+.chat-msg-bubble--friend {
+  background: rgba(127, 119, 221, 0.2);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-msg-sender {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.chat-msg-bubble--you .chat-msg-sender {
+  color: var(--green-light);
+}
+
+.chat-msg-bubble--friend .chat-msg-sender {
+  color: var(--purple-light);
+}
+
+.chat-msg-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.chat-reactions {
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-reaction-btn {
+  font-size: 20px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  background: transparent;
+}
+
+.chat-reaction-btn:hover {
+  background: var(--bg-hover);
+  transform: scale(1.2);
+}
+
+.chat-reaction-btn:active {
+  transform: scale(0.95);
+}
+
+.chat-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 8px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
+
+.chat-input:focus {
+  border-color: var(--green);
+}
+
+.chat-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.chat-send-btn:hover:not(:disabled) {
+  background: var(--green-light);
+}
+
+.chat-send-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

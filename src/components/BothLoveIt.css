@@ -1,0 +1,141 @@
+.both-love {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.both-love-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.both-love-confetti-piece {
+  position: absolute;
+  top: -10px;
+  border-radius: 2px;
+  animation: confetti-fall 2s ease-in forwards;
+}
+
+.both-love-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--green);
+  border-radius: var(--radius-lg);
+  animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 0 60px var(--green-glow), 0 0 120px rgba(0, 130, 95, 0.15);
+  text-align: center;
+  max-width: 300px;
+  width: 90%;
+  position: relative;
+  z-index: 1;
+}
+
+.both-love-hearts {
+  display: flex;
+  gap: 4px;
+}
+
+.both-love-heart {
+  font-size: 36px;
+  animation: heartbeat 0.8s ease infinite;
+}
+
+.both-love-heart:last-child {
+  animation-delay: 0.2s;
+}
+
+.both-love-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--green-light);
+  text-shadow: 0 0 20px var(--green-glow);
+}
+
+.both-love-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: -8px;
+}
+
+.both-love-product {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+
+.both-love-product-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.both-love-product-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--green-light);
+}
+
+.both-love-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.both-love-buy {
+  padding: 14px;
+  background: var(--green);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: 16px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.both-love-buy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.both-love-buy:hover {
+  background: var(--green-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px var(--green-glow);
+}
+
+.both-love-dismiss {
+  padding: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.both-love-dismiss:hover {
+  color: var(--text-primary);
+}
