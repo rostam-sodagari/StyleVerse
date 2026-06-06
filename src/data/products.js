@@ -1,16 +1,6 @@
 export const PRODUCTS = {
   'M&S': [
     {
-      id: 'ms-1',
-      name: 'Floral Wrap Dress',
-      price: '£49.50',
-      image: '/outfits/Greendress.png',
-      garmentImage: '/outfits/Greendress.png',
-      buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
-      category: 'dresses',
-    },
-    {
       id: 'ms-2',
       name: 'Green Dress',
       price: '£55.00',
