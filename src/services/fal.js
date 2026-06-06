@@ -58,11 +58,21 @@ export async function uploadGarmentImage(path) {
 
   try {
     console.log('[Lucy] Fetching local image:', path);
-    const response = await fetch(path);
+    // ngrok-skip-browser-warning bypasses ngrok free-tier's HTML interstitial,
+    // which otherwise replaces the image with a warning page (ERR_NGROK_6024).
+    const response = await fetch(path, {
+      headers: { 'ngrok-skip-browser-warning': 'true' },
+    });
     if (!response.ok) throw new Error(`Failed to fetch ${path}: ${response.status}`);
 
     const blob = await response.blob();
     console.log('[Lucy] Image fetched:', blob.size, 'bytes, type:', blob.type);
+
+    // Guard: if we got HTML back (e.g. an interstitial/proxy page), don't upload it
+    // as a fake garment image — fail loudly so it doesn't silently use Lucy's default.
+    if (blob.type && !blob.type.startsWith('image/')) {
+      throw new Error(`Expected an image at ${path} but got "${blob.type}" (${blob.size} bytes)`);
+    }
 
     const file = new File([blob], 'garment.png', { type: blob.type || 'image/png' });
 
