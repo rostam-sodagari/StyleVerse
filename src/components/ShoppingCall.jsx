@@ -374,17 +374,25 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       setShowFlash(true);
       setTimeout(() => setShowFlash(false), 250);
 
-      // Add polaroid to wall after flash
+      // Add polaroid to wall after flash (only if not already on wall)
       setTimeout(() => {
-        setPolaroids(prev => [
-          ...prev,
-          {
-            id: Date.now(),
-            product: product,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            caption: `${brand} x ZYMIX`,
+        setPolaroids(prev => {
+          // Skip if this product is already on the wall
+          if (prev.some(p => p.product.id === product.id)) {
+            return prev;
           }
-        ]);
+          // Keep max 3 polaroids, remove oldest
+          const next = [
+            ...prev,
+            {
+              id: Date.now(),
+              product: product,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              caption: `${brand} x ZYMIX`,
+            }
+          ];
+          return next.slice(-3);
+        });
       }, 400);
     }
 
@@ -555,8 +563,8 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         </div>
       )}
 
-      {/* Polaroid wall — floating on the right */}
-      {polaroids.length > 0 && (
+      {/* Polaroid wall — floating on the right (hidden when BothLoveIt overlay is visible) */}
+      {polaroids.length > 0 && !bothLoveVisible && (
         <div className="call-polaroid-wall">
           {polaroids.map((p, i) => (
             <div

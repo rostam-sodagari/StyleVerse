@@ -63,9 +63,9 @@
 /* HUD Lucy badge */
 .video-pane-hud {
   position: absolute;
-  top: 44px;
+  top: 50px;
   left: 10px;
-  z-index: 5;
+  z-index: 35;
   display: flex;
   align-items: center;
   gap: 6px;
