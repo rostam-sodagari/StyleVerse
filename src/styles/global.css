@@ -36,7 +36,8 @@ html, body {
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--bg);
+  /* Backdrop shown around the phone-width column on larger screens */
+  background: #e8e8ec;
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: -0.01em;
@@ -51,10 +52,22 @@ h1, h2, h3, h4 {
   letter-spacing: -0.03em;
 }
 
+/* Constrain the whole app to a mobile-app width, centered on screen */
 #root {
   width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
   min-height: 100vh;
   min-height: 100dvh;
+  background: var(--bg);
+  position: relative;
+}
+
+/* Phone-frame treatment only on viewports wider than the app */
+@media (min-width: 460px) {
+  #root {
+    box-shadow: 0 0 0 1px var(--border), 0 24px 60px rgba(0, 0, 0, 0.12);
+  }
 }
 
 a {
