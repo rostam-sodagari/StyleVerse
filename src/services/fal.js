@@ -96,6 +96,26 @@ export async function uploadGarmentImage(path) {
 }
 
 /**
+ * Inject bandwidth hint into SDP to request higher bitrate from Lucy.
+ * Adds b=AS:2500 (2.5 Mbps) to the video m-line.
+ */
+function injectBandwidthHint(sdp, kbps = 2500) {
+  const lines = sdp.split('\n');
+  let inVideo = false;
+  let result = [];
+  for (const line of lines) {
+    if (line.startsWith('m=video')) inVideo = true;
+    if (line.startsWith('m=audio')) inVideo = false;
+    result.push(line);
+    // Insert bandwidth line right after the m-line
+    if (inVideo && line.startsWith('m=video')) {
+      result.push(`b=AS:${kbps}`);
+    }
+  }
+  return result.join('\n');
+}
+
+/**
  * Wait until ICE candidate gathering finishes, so we can send ONE offer that
  * already contains all candidates (non-trickle). The fal realtime channel only
  * keeps the latest enqueued message, so sending candidates separately is unreliable.
@@ -167,7 +187,15 @@ export function createLucyConnection({ cameraStream, outfitPrompt, garmentImageU
 
       if (cameraStream) {
         cameraStream.getTracks().forEach((track) => {
-          peerConnection.addTrack(track, cameraStream);
+          const sender = peerConnection.addTrack(track, cameraStream);
+          // Prefer quality over frame rate for video
+          if (track.kind === 'video' && sender.setParameters) {
+            const params = sender.getParameters();
+            if (params.degradationPreference !== undefined) {
+              params.degradationPreference = 'maintain-quality';
+              sender.setParameters(params).catch(() => {});
+            }
+          }
           log(`Added ${track.kind} track`);
         });
       } else {
@@ -209,6 +237,8 @@ export function createLucyConnection({ cameraStream, outfitPrompt, garmentImageU
         offerToReceiveVideo: true,
         offerToReceiveAudio: false,
       });
+      // Inject bandwidth hint for higher quality
+      offer.sdp = injectBandwidthHint(offer.sdp, 2500);
       await peerConnection.setLocalDescription(offer);
       await waitForIceGathering(peerConnection);
 

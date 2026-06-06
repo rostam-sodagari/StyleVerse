@@ -135,13 +135,20 @@
   background: #0d0d0d;
 }
 
-/* Real video feed — full bleed, no rounded corners, face-framing */
+/* Real video feed / canvas container — full bleed */
 .video-pane-feed {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* Raw video element fallback */
+.video-pane-feed video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  border-radius: 0;
 }
 
 .video-pane-feed[mirror="true"] {

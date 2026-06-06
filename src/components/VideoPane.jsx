@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import CanvasVideo from './CanvasVideo';
 import './VideoPane.css';
 
 export default function VideoPane({ name, isYou, loveIt, camOn, color, videoStream, lucyActive, isSolo, sinkId }) {
@@ -61,13 +62,22 @@ export default function VideoPane({ name, isYou, loveIt, camOn, color, videoStre
         {camOn ? (
           <div className="video-pane-camera">
             {videoStream ? (
-              <video
-                ref={videoRef}
-                className="video-pane-feed"
-                playsInline
-                muted={isYou} // JSX attribute ensures muted before JS runs
-                mirror={isYou ? "true" : undefined}
-              />
+              <>
+                {/* Hidden video element for audio playback */}
+                <video
+                  ref={videoRef}
+                  style={{ display: 'none' }}
+                  playsInline
+                  muted={isYou}
+                />
+                {/* Canvas renderer for smoother visual output */}
+                <CanvasVideo
+                  videoStream={videoStream}
+                  isYou={isYou}
+                  mirror={isYou}
+                  className="video-pane-feed"
+                />
+              </>
             ) : (
               <div className="video-pane-avatar-large" style={{
                 background: `linear-gradient(135deg, ${accentColor}, ${color === 'green' ? '#9fd80f' : '#3c3c42'})`,

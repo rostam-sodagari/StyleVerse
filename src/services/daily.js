@@ -86,11 +86,29 @@ export async function joinRoom(roomUrl, customVideoTrack) {
  * Get the local camera stream
  */
 export async function getCameraStream() {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: 1280, height: 720, facingMode: 'user' },
+  // Try 1080p first, fallback to 720p if unavailable
+  const constraints = {
+    video: {
+      width: { ideal: 1920, min: 1280 },
+      height: { ideal: 1080, min: 720 },
+      facingMode: 'user',
+    },
     audio: true,
-  });
-  return stream;
+  };
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    const videoTrack = stream.getVideoTracks()[0];
+    const settings = videoTrack.getSettings();
+    console.log('[Camera] Resolution:', settings.width, 'x', settings.height);
+    return stream;
+  } catch (err) {
+    console.warn('[Camera] 1080p failed, trying 720p:', err);
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 1280, height: 720, facingMode: 'user' },
+      audio: true,
+    });
+    return stream;
+  }
 }
 
 /**
