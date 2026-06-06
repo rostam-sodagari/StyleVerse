@@ -17,42 +17,45 @@ export default function App() {
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [sessionId, setSessionId] = useState(null);
   const [roomUrl, setRoomUrl] = useState(null);
-  const [isJoining, setIsJoining] = useState(false); // true if joining via shared link
+  const [isJoining, setIsJoining] = useState(false);
+  const [transitionDirection, setTransitionDirection] = useState('forward');
 
-  // On mount, check URL for ?s= and ?brand= params (shared session link)
+  // On mount, check URL for ?s= and ?brand= params
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const s = params.get('s');
     const b = params.get('brand');
 
     if (s && b) {
-      // Friend is joining via shared link — skip home/brand picker, go to lobby
       setSessionId(s);
       setSelectedBrand(b);
       setIsJoining(true);
       setScreen(SCREENS.LOBBY);
-
-      // Clean the URL so refreshing doesn't re-trigger
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
 
-  const handleShopWithFriend = useCallback(() => {
-    setScreen(SCREENS.BRAND);
+  const navigateTo = useCallback((targetScreen, direction = 'forward') => {
+    setTransitionDirection(direction);
+    setScreen(targetScreen);
   }, []);
+
+  const handleShopWithFriend = useCallback(() => {
+    navigateTo(SCREENS.BRAND, 'forward');
+  }, [navigateTo]);
 
   const handleBrandSelect = useCallback((brand) => {
     setSelectedBrand(brand);
     const id = 'sv-' + Math.random().toString(36).substring(2, 8);
     setSessionId(id);
     setIsJoining(false);
-    setScreen(SCREENS.LOBBY);
-  }, []);
+    navigateTo(SCREENS.LOBBY, 'forward');
+  }, [navigateTo]);
 
   const handleCallStart = useCallback((dailyRoomUrl) => {
     setRoomUrl(dailyRoomUrl);
-    setScreen(SCREENS.CALL);
-  }, []);
+    navigateTo(SCREENS.CALL, 'forward');
+  }, [navigateTo]);
 
   const handleEndCall = useCallback(() => {
     setScreen(SCREENS.HOME);
@@ -60,33 +63,47 @@ export default function App() {
     setSessionId(null);
     setRoomUrl(null);
     setIsJoining(false);
+    setTransitionDirection('back');
   }, []);
+
+  const handleBack = useCallback(() => {
+    if (screen === SCREENS.BRAND) {
+      navigateTo(SCREENS.HOME, 'back');
+    } else if (screen === SCREENS.LOBBY) {
+      navigateTo(SCREENS.HOME, 'back');
+      setIsJoining(false);
+    }
+  }, [screen, navigateTo]);
+
+  const transitionClass = transitionDirection === 'forward' ? 'screen-enter' : 'screen-enter-back';
 
   return (
     <div className="app">
-      {screen === SCREENS.HOME && (
-        <HomeScreen onShopWithFriend={handleShopWithFriend} />
-      )}
-      {screen === SCREENS.BRAND && (
-        <BrandPicker onSelect={handleBrandSelect} onBack={() => setScreen(SCREENS.HOME)} />
-      )}
-      {screen === SCREENS.LOBBY && (
-        <SessionLobby
-          brand={selectedBrand}
-          sessionId={sessionId}
-          isJoining={isJoining}
-          onStart={handleCallStart}
-          onBack={() => { setScreen(SCREENS.HOME); setIsJoining(false); }}
-        />
-      )}
-      {screen === SCREENS.CALL && (
-        <ShoppingCall
-          brand={selectedBrand}
-          sessionId={sessionId}
-          roomUrl={roomUrl}
-          onEnd={handleEndCall}
-        />
-      )}
+      <div className={`screen-wrapper ${transitionClass}`} key={screen}>
+        {screen === SCREENS.HOME && (
+          <HomeScreen onShopWithFriend={handleShopWithFriend} />
+        )}
+        {screen === SCREENS.BRAND && (
+          <BrandPicker onSelect={handleBrandSelect} onBack={handleBack} />
+        )}
+        {screen === SCREENS.LOBBY && (
+          <SessionLobby
+            brand={selectedBrand}
+            sessionId={sessionId}
+            isJoining={isJoining}
+            onStart={handleCallStart}
+            onBack={handleBack}
+          />
+        )}
+        {screen === SCREENS.CALL && (
+          <ShoppingCall
+            brand={selectedBrand}
+            sessionId={sessionId}
+            roomUrl={roomUrl}
+            onEnd={handleEndCall}
+          />
+        )}
+      </div>
     </div>
   );
 }

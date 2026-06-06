@@ -1,12 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import './VideoPane.css';
 
-export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camOn, color, videoStream }) {
+export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camOn, color, videoStream, lucyActive }) {
   const accentColor = color === 'green' ? '#c2f73d' : '#26262a';
   const accentGlow = color === 'green' ? 'rgba(194, 247, 61,0.4)' : 'rgba(38,38,42,0.3)';
   const videoRef = useRef(null);
 
-  // Attach video stream to <video> element
   useEffect(() => {
     if (videoRef.current && videoStream) {
       videoRef.current.srcObject = videoStream;
@@ -15,10 +14,9 @@ export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camO
 
   return (
     <div className="video-pane" style={{ '--accent': accentColor, '--accent-glow': accentGlow }}>
-      <div className="video-pane-video">
+      <div className={`video-pane-video ${lucyActive ? 'video-pane-video--lucy' : ''}`}>
         {camOn ? (
           <div className="video-pane-camera">
-            {/* Real video feed */}
             {videoStream ? (
               <video
                 ref={videoRef}
@@ -26,7 +24,7 @@ export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camO
                 autoPlay
                 playsInline
                 muted={isYou}
-                mirror={isYou}
+                mirror={isYou ? "true" : undefined}
               />
             ) : (
               <div className="video-pane-avatar-large" style={{
@@ -36,10 +34,12 @@ export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camO
                 {name[0]}
               </div>
             )}
-            <div className="video-pane-lucy-overlay">
-              <span className="video-pane-lucy-badge">Lucy live</span>
-              <span className="video-pane-lucy-dot" />
-            </div>
+            {lucyActive && (
+              <div className="video-pane-lucy-overlay">
+                <span className="video-pane-lucy-badge">Lucy live</span>
+                <span className="video-pane-lucy-dot" />
+              </div>
+            )}
             <div className="video-pane-outfit-overlay">
               <span className="video-pane-outfit-name">{product.name}</span>
               <span className="video-pane-outfit-price">{product.price}</span>
@@ -56,7 +56,12 @@ export default function VideoPane({ name, product, isYou, loveIt, onLoveIt, camO
       </div>
 
       <div className="video-pane-info">
-        <span className="video-pane-name">{name}</span>
+        <div className="video-pane-name-wrapper">
+          <span className="video-pane-name">{name}</span>
+          {isYou && lucyActive && (
+            <span className="video-pane-lucy-indicator">AI</span>
+          )}
+        </div>
         {product && (
           <span className="video-pane-current-outfit">{product.name} · {product.price}</span>
         )}

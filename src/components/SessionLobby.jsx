@@ -6,7 +6,6 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
   const [copied, setCopied] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Include brand in the share link so friend joins the same session
   const sessionUrl = `${window.location.origin}?s=${sessionId}&brand=${encodeURIComponent(brand)}`;
 
   const handleCopy = async () => {
@@ -29,16 +28,11 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
   const handleStart = async () => {
     setCreating(true);
     try {
-      // Use the session ID as the Daily.co room name
-      // Both people use the same room name → they join the same room
       const roomName = `sv-${sessionId}`;
       const room = await createRoom(roomName);
       onStart(room.url);
     } catch (err) {
       console.error('Failed to create Daily.co room:', err);
-      // Room might already exist (friend created it first) — try joining directly
-      // Daily.co room URL format: https://<domain>.daily.co/<room-name>
-      // We'll pass null and let ShoppingCall handle it
       onStart(null);
     }
     setCreating(false);
@@ -47,9 +41,9 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
   return (
     <div className="lobby">
       <div className="lobby-header">
-        <button className="lobby-back" onClick={onBack}>
+        <button className="lobby-back" onClick={onBack} aria-label="Go back">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
         <h1>{isJoining ? 'Joining session' : 'Session lobby'}</h1>
@@ -58,26 +52,31 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
 
       <div className="lobby-content">
         <div className="lobby-brand-badge">
-          <span>{brand === 'M&S' ? '🧥' : brand === 'Zara' ? '✨' : '🔥'}</span>
-          <span>{brand}</span>
+          <span className="lobby-brand-icon">
+            {brand === 'M&S' ? '🧥' : brand === 'Zara' ? '✨' : '🔥'}
+          </span>
+          <span className="lobby-brand-name">{brand}</span>
         </div>
 
         <div className="lobby-visual">
           <div className="lobby-user lobby-user--you">
-            <div className="lobby-user-avatar" style={{ background: 'linear-gradient(135deg, #c2f73d, #9fd80f)', color: '#0d0d0d' }}>
-              Y
+            <div className="lobby-user-avatar">
+              <span>Y</span>
             </div>
             <span className="lobby-user-label">You</span>
             <span className="lobby-user-status lobby-user-status--ready">Ready</span>
           </div>
           <div className="lobby-connector">
             <div className="lobby-connector-line" />
-            <div className="lobby-connector-dot" />
+            <div className="lobby-connector-dot-wrapper">
+              <div className="lobby-connector-dot" />
+              <div className="lobby-connector-dot-ring" />
+            </div>
             <div className="lobby-connector-line" />
           </div>
           <div className="lobby-user lobby-user--friend">
-            <div className="lobby-user-avatar" style={{ background: 'linear-gradient(135deg, #26262a, #3c3c42)' }}>
-              ?
+            <div className="lobby-user-avatar lobby-user-avatar--waiting">
+              <span>?</span>
             </div>
             <span className="lobby-user-label">Friend</span>
             <span className="lobby-user-status lobby-user-status--waiting">
@@ -91,8 +90,26 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
             <p className="lobby-link-title">Share this link with your friend</p>
             <div className="lobby-link-box">
               <span className="lobby-link-url">{sessionUrl}</span>
-              <button className="lobby-copy-btn" onClick={handleCopy}>
-                {copied ? '✓ Copied!' : 'Copy'}
+              <button
+                className={`lobby-copy-btn ${copied ? 'lobby-copy-btn--copied' : ''}`}
+                onClick={handleCopy}
+              >
+                {copied ? (
+                  <>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                    <span>Copy</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -114,7 +131,7 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
             <>
               <span>{isJoining ? 'Join session' : 'Start session'}</span>
               <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                <path d="M5 10H15M15 10L10 5M15 10L10 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M5 10H15M15 10L10 5M15 10L10 15" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </>
           )}

@@ -1,8 +1,9 @@
 .lobby {
   min-height: 100%;
-  min-height: 100%;
-  padding: 20px 24px;
+  padding: 20px 24px 32px;
   animation: fadeInUp 0.4s ease-out;
+  display: flex;
+  flex-direction: column;
 }
 
 .lobby-header {
@@ -10,11 +11,12 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
+  animation: fadeInDown 0.4s ease-out both;
 }
 
 .lobby-back {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -22,12 +24,24 @@
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lobby-back:hover {
+  background: var(--bg-hover);
+  transform: scale(1.1);
+  border-color: var(--lime);
+}
+
+.lobby-back:active {
+  transform: scale(0.95);
 }
 
 .lobby-header h1 {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.5px;
 }
 
 .lobby-content {
@@ -35,6 +49,7 @@
   flex-direction: column;
   align-items: center;
   gap: 28px;
+  flex: 1;
 }
 
 .lobby-brand-badge {
@@ -47,6 +62,17 @@
   padding: 8px 20px;
   font-size: 15px;
   font-weight: 600;
+  animation: fadeInUp 0.4s ease-out 0.1s both;
+  transition: all 0.25s ease;
+}
+
+.lobby-brand-badge:hover {
+  border-color: var(--lime);
+  transform: scale(1.02);
+}
+
+.lobby-brand-icon {
+  font-size: 18px;
 }
 
 .lobby-visual {
@@ -54,6 +80,7 @@
   align-items: center;
   gap: 20px;
   padding: 32px 0;
+  animation: fadeInUp 0.4s ease-out 0.2s both;
 }
 
 .lobby-user {
@@ -64,15 +91,28 @@
 }
 
 .lobby-user-avatar {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
-  color: white;
+  background: linear-gradient(135deg, #c2f73d, #9fd80f);
+  color: var(--ink);
+  box-shadow: 0 4px 16px rgba(194, 247, 61, 0.3);
+  transition: transform 0.3s ease;
+}
+
+.lobby-user-avatar:hover {
+  transform: scale(1.08);
+}
+
+.lobby-user-avatar--waiting {
+  background: linear-gradient(135deg, #26262a, #3c3c42);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(38, 38, 42, 0.2);
 }
 
 .lobby-user-label {
@@ -83,8 +123,10 @@
 
 .lobby-user-status {
   font-size: 11px;
-  padding: 3px 10px;
+  padding: 3px 12px;
   border-radius: var(--radius-full);
+  font-weight: 600;
+  transition: all 0.25s ease;
 }
 
 .lobby-user-status--ready {
@@ -108,18 +150,43 @@
   height: 2px;
   background: var(--border);
   border-radius: 1px;
+  transition: background 0.3s ease;
+}
+
+.lobby-connector:hover .lobby-connector-line {
+  background: var(--lime);
+}
+
+.lobby-connector-dot-wrapper {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .lobby-connector-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--lime);
   animation: pulse 2s infinite;
+  position: relative;
+  z-index: 1;
+}
+
+.lobby-connector-dot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--lime);
+  animation: ringPulse 2s ease-out infinite;
 }
 
 .lobby-link-section {
   width: 100%;
+  animation: fadeInUp 0.4s ease-out 0.3s both;
 }
 
 .lobby-link-title {
@@ -127,6 +194,7 @@
   color: var(--text-secondary);
   margin-bottom: 8px;
   text-align: center;
+  font-weight: 500;
 }
 
 .lobby-link-box {
@@ -138,6 +206,11 @@
   border-radius: var(--radius-md);
   padding: 12px 14px;
   overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.lobby-link-box:hover {
+  border-color: var(--lime);
 }
 
 .lobby-link-url {
@@ -147,27 +220,45 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .lobby-copy-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   background: var(--lime);
   color: var(--ink);
-  padding: 6px 16px;
+  padding: 8px 16px;
   border-radius: var(--radius-full);
   font-size: 13px;
   font-weight: 700;
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .lobby-copy-btn:hover {
   background: var(--lime-light);
+  transform: scale(1.05);
+}
+
+.lobby-copy-btn:active {
+  transform: scale(0.95);
+}
+
+.lobby-copy-btn--copied {
+  background: #0d5e2a;
+  color: var(--lime);
+}
+
+.lobby-copy-btn--copied:hover {
+  background: #0d5e2a;
 }
 
 .lobby-start-btn {
   width: 100%;
   max-width: 320px;
-  padding: 16px 32px;
+  padding: 18px 32px;
   background: var(--green);
   color: var(--lime);
   border-radius: var(--radius-full);
@@ -177,13 +268,22 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: fadeInUp 0.4s ease-out 0.35s both;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .lobby-start-btn:hover {
   background: var(--green-light);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--green-glow);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.lobby-start-btn:active {
+  transform: translateY(0) scale(0.98);
+  transition: all 0.1s ease;
 }
 
 .lobby-start-btn:disabled {
@@ -210,14 +310,17 @@
   font-size: 14px;
   color: var(--green-light);
   text-align: center;
-  padding: 12px 16px;
+  padding: 14px 18px;
   background: rgba(194, 247, 61, 0.08);
   border: 1px solid rgba(194, 247, 61, 0.2);
   border-radius: var(--radius-md);
+  font-weight: 500;
+  animation: fadeInUp 0.4s ease-out 0.3s both;
 }
 
 .lobby-note {
   font-size: 12px;
   color: var(--text-muted);
   text-align: center;
+  animation: fadeInUp 0.4s ease-out 0.4s both;
 }

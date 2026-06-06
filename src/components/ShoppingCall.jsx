@@ -23,7 +23,6 @@ const FRIEND_MESSAGES = [
   'The fit is perfect!'
 ];
 
-// Lucy auto-disconnects after this many seconds of inactivity (saves fal credits)
 const LUCY_IDLE_TIMEOUT = 120;
 
 export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
@@ -48,8 +47,9 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const [lucyStream, setLucyStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
   const [callState, setCallState] = useState('connecting');
-  const [lucyState, setLucyState] = useState('idle'); // idle | connecting | active | error
-  const [lucyTimer, setLucyTimer] = useState(null); // countdown to auto-disconnect
+  const [lucyState, setLucyState] = useState('idle');
+  const [lucyTimer, setLucyTimer] = useState(null);
+  const [showChat, setShowChat] = useState(true);
 
   const chatEndRef = useRef(null);
   const nextMsgId = useRef(3);
@@ -61,11 +61,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     setMessages(prev => [...prev, { ...msg, id: nextMsgId.current++ }]);
   }, []);
 
-  // ============================================
-  // LUCY ON-DEMAND: connect / disconnect / swap
-  // ============================================
-
-  // Disconnect Lucy and switch back to raw camera
   const disconnectLucy = useCallback(() => {
     if (lucyConnectionRef.current) {
       lucyConnectionRef.current.close();
@@ -75,14 +70,12 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     setLucyState('idle');
     setLucyTimer(null);
 
-    // Switch Daily.co back to raw camera
     const co = callObjectRef.current;
     const camTrack = localStream && localStream.getVideoTracks()[0];
     if (co && camTrack) {
       co.setInputDevicesAsync({ videoSource: camTrack });
     }
 
-    // Clear idle timer
     if (lucyIdleTimerRef.current) {
       clearTimeout(lucyIdleTimerRef.current);
       lucyIdleTimerRef.current = null;
@@ -91,12 +84,9 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     addMessage({ type: 'system', text: 'Lucy AI disconnected — tap an outfit to reconnect' });
   }, [localStream, addMessage]);
 
-  // Connect Lucy for a specific outfit
   const connectLucy = useCallback(async (product) => {
     if (!localStream) return;
 
-    // If a Lucy connection already exists (connecting OR active), just swap the
-    // outfit — never start a second connection.
     if (lucyConnectionRef.current) {
       addMessage({ type: 'system', text: 'Lucy is updating your outfit…' });
       const url = await uploadGarmentImage(product.garmentImage || '');
@@ -107,7 +97,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       return;
     }
 
-    // Otherwise, start a fresh Lucy connection
     setLucyState('connecting');
     addMessage({ type: 'system', text: 'Setting up Lucy AI try-on…' });
 
@@ -126,9 +115,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         onStream: (lucyMediaStream) => {
           console.log('Lucy transformed stream received');
           setLucyStream(lucyMediaStream);
-
-          // Swap Daily.co video source to Lucy output so the other person sees it too.
-          // NOTE: setLocalVideo(bool) only toggles on/off — use setInputDevicesAsync to replace the track.
           const co = callObjectRef.current;
           const lucyTrack = lucyMediaStream.getVideoTracks()[0];
           if (co && lucyTrack) {
@@ -139,7 +125,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
           setLucyState(status);
         },
         onLog: (msg) => {
-          // Show Lucy connection steps in the chat so we can debug
           addMessage({ type: 'system', text: '🔍 ' + msg });
         },
         onError: (error) => {
@@ -158,14 +143,11 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     }
   }, [localStream, lucyState, addMessage]);
 
-  // Reset the idle timer (call every time user interacts with Lucy)
   const resetLucyIdleTimer = useCallback(() => {
-    // Clear existing timer
     if (lucyIdleTimerRef.current) {
       clearTimeout(lucyIdleTimerRef.current);
     }
 
-    // Start new countdown
     setLucyTimer(LUCY_IDLE_TIMEOUT);
     lucyIdleTimerRef.current = setTimeout(() => {
       addMessage({ type: 'system', text: `Lucy idle for ${LUCY_IDLE_TIMEOUT}s — disconnecting to save costs` });
@@ -173,7 +155,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     }, LUCY_IDLE_TIMEOUT * 1000);
   }, [disconnectLucy, addMessage]);
 
-  // Lucy idle countdown tick
   useEffect(() => {
     if (lucyTimer === null || lucyTimer <= 0) return;
     const interval = setInterval(() => {
@@ -188,10 +169,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     return () => clearInterval(interval);
   }, [lucyTimer]);
 
-  // ============================================
-  // DAILY.CO VIDEO CALL
-  // ============================================
-
   useEffect(() => {
     if (countdown || !roomUrl) return;
 
@@ -199,12 +176,10 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
 
     async function initCall() {
       try {
-        // Get raw camera stream (Lucy connects later, on-demand)
         const stream = await getCameraStream();
         if (cancelled) { stream.getTracks().forEach(t => t.stop()); return; }
         setLocalStream(stream);
 
-        // Join Daily.co with raw camera — Lucy swaps in later when activated
         const co = DailyIframe.createCallObject();
         callObjectRef.current = co;
 
@@ -259,7 +234,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     };
   }, [countdown, roomUrl]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (lucyIdleTimerRef.current) {
@@ -277,7 +251,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     };
   }, []);
 
-  // Handle incoming data channel messages
   const handleIncomingData = useCallback((data) => {
     if (!data || !data.type) return;
     switch (data.type) {
@@ -301,20 +274,17 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     }
   }, [products]);
 
-  // Countdown on call start
   useEffect(() => {
     const timer = setTimeout(() => setCountdown(false), 3500);
     return () => clearTimeout(timer);
   }, []);
 
-  // Call timer
   useEffect(() => {
     if (countdown) return;
     const interval = setInterval(() => setCallTime(t => t + 1), 1000);
     return () => clearInterval(interval);
   }, [countdown]);
 
-  // Simulated friend behavior (fallback when no real participant)
   useEffect(() => {
     if (countdown || callState === 'ready') return;
     const interval = setInterval(() => {
@@ -331,12 +301,10 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     return () => clearInterval(interval);
   }, [countdown, callState, products]);
 
-  // Show buy now when either person loves it
   useEffect(() => {
     setShowBuyNow(youLove || friendLove);
   }, [youLove, friendLove]);
 
-  // Celebrate as soon as EITHER person loves it — no need to wait for both.
   useEffect(() => {
     if ((youLove || friendLove) && !bothLove) {
       setBothLove(true);
@@ -344,14 +312,9 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     }
   }, [youLove, friendLove, bothLove]);
 
-  // Auto scroll chat
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
-
-  // ============================================
-  // USER ACTIONS
-  // ============================================
 
   const handleSelectProduct = useCallback((product) => {
     setSelectedProduct(product);
@@ -362,10 +325,8 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     setShowBuyNow(false);
     addMessage({ type: 'system', text: `You are trying on the ${product.name}` });
 
-    // Connect or swap Lucy AI (on-demand!)
     connectLucy(product);
 
-    // Notify friend
     if (callObjectRef.current) {
       sendAppData(callObjectRef.current, { type: 'outfit-notification', productName: product.name, productId: product.id });
     }
@@ -445,10 +406,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     return `${m}:${sec.toString().padStart(2, '0')}`;
   };
 
-  // Video for "You" pane: Lucy output if active, otherwise raw camera
   const yourVideoStream = camOn ? (lucyStream || localStream) : null;
-
-  // The product to celebrate/buy: yours if you loved it, otherwise the friend's
   const lovedProduct = youLove ? selectedProduct : friendProduct;
 
   if (countdown) {
@@ -466,53 +424,79 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
 
       {/* Top bar */}
       <div className="call-topbar">
-        <div className="call-topbar-brand">
-          <span className="call-topbar-brand-icon">
-            {brand === 'M&S' ? '🧥' : brand === 'Zara' ? '✨' : '🔥'}
-          </span>
-          <span className="call-topbar-brand-name">{brand}</span>
+        <div className="call-topbar-left">
+          <div className="call-topbar-brand">
+            <span className="call-topbar-brand-icon">
+              {brand === 'M&S' ? '🧥' : brand === 'Zara' ? '✨' : '🔥'}
+            </span>
+            <span className="call-topbar-brand-name">{brand}</span>
+          </div>
+          <div className="call-topbar-divider" />
+          <div className="call-topbar-lucy-status">
+            {lucyState === 'active' && lucyTimer !== null && (
+              <span className="lucy-badge lucy-badge--timer">Lucy live · {lucyTimer}s</span>
+            )}
+            {lucyState === 'active' && lucyTimer === null && (
+              <span className="lucy-badge">Lucy live</span>
+            )}
+            {lucyState === 'connecting' && <span className="lucy-badge lucy-badge--connecting">Lucy loading…</span>}
+            {lucyState === 'error' && <span className="lucy-badge lucy-badge--off">Lucy off</span>}
+          </div>
         </div>
-        <div className="call-topbar-lucy-status">
-          {lucyState === 'active' && lucyTimer !== null && (
-            <span className="lucy-badge lucy-badge--timer">Lucy live · {lucyTimer}s</span>
-          )}
-          {lucyState === 'active' && lucyTimer === null && (
-            <span className="lucy-badge">Lucy live</span>
-          )}
-          {lucyState === 'connecting' && <span className="lucy-badge lucy-badge--connecting">Lucy loading…</span>}
-          {lucyState === 'error' && <span className="lucy-badge lucy-badge--off">Lucy off</span>}
+        <div className="call-topbar-right">
+          <div className="call-topbar-timer">{formatTime(callTime)}</div>
+          <button className="call-topbar-chat-toggle" onClick={() => setShowChat(!showChat)} aria-label="Toggle chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.2 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.2-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          <button className="call-topbar-end" onClick={handleEnd}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+            </svg>
+          </button>
         </div>
-        <div className="call-topbar-timer">{formatTime(callTime)}</div>
-        <button className="call-topbar-end" onClick={handleEnd}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
-          </svg>
-          End
-        </button>
       </div>
 
-      {/* Video panes */}
-      <div className="call-videos">
-        <VideoPane
-          name="You"
-          product={selectedProduct}
-          isYou={true}
-          loveIt={youLove}
-          onLoveIt={handleLoveIt}
-          camOn={camOn}
-          color="green"
-          videoStream={yourVideoStream}
-        />
-        <VideoPane
-          name="Ross"
-          product={friendProduct}
-          isYou={false}
-          loveIt={friendLove}
-          onLoveIt={() => {}}
-          camOn={true}
-          color="purple"
-          videoStream={remoteStream}
-        />
+      {/* Main content area */}
+      <div className="call-main">
+        {/* Video panes */}
+        <div className="call-videos">
+          <VideoPane
+            name="You"
+            product={selectedProduct}
+            isYou={true}
+            loveIt={youLove}
+            onLoveIt={handleLoveIt}
+            camOn={camOn}
+            color="green"
+            videoStream={yourVideoStream}
+            lucyActive={lucyState === 'active'}
+          />
+          <VideoPane
+            name="Ross"
+            product={friendProduct}
+            isYou={false}
+            loveIt={friendLove}
+            onLoveIt={() => {}}
+            camOn={true}
+            color="purple"
+            videoStream={remoteStream}
+            lucyActive={false}
+          />
+        </div>
+
+        {/* Chat panel (collapsible) */}
+        {showChat && (
+          <div className="call-chat-wrapper">
+            <ChatPanel
+              messages={messages}
+              onSend={handleSendMessage}
+              onReaction={handleReaction}
+              chatEndRef={chatEndRef}
+            />
+          </div>
+        )}
       </div>
 
       {/* Call controls */}
@@ -520,14 +504,15 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         <button
           className={`call-control-btn ${micOn ? '' : 'call-control-btn--off'}`}
           onClick={handleToggleMic}
+          aria-label={micOn ? 'Mute microphone' : 'Unmute microphone'}
         >
           {micOn ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path d="M12 1a4 4 0 00-4 4v7a4 4 0 008 0V5a4 4 0 00-4-4z" stroke="currentColor" strokeWidth="2"/>
               <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>
           ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path d="M12 1a4 4 0 00-4 4v7a4 4 0 008 0V5a4 4 0 00-4-4z" stroke="currentColor" strokeWidth="2" opacity="0.4"/>
               <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>
@@ -536,14 +521,15 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         <button
           className={`call-control-btn ${camOn ? '' : 'call-control-btn--off'}`}
           onClick={handleToggleCam}
+          aria-label={camOn ? 'Turn off camera' : 'Turn on camera'}
         >
           {camOn ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path d="M23 7l-7 5 7 5V7z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
               <rect x="1" y="5" width="15" height="14" rx="2" stroke="currentColor" strokeWidth="2"/>
             </svg>
           ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <rect x="1" y="5" width="15" height="14" rx="2" stroke="currentColor" strokeWidth="2" opacity="0.4"/>
               <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>
@@ -551,10 +537,11 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         </button>
       </div>
 
-      {/* Buy now bar — appears when either person loves it */}
+      {/* Buy now bar */}
       {showBuyNow && !bothLoveVisible && (
         <div className="call-buy-now-bar">
           <div className="call-buy-now-info">
+            <span className="call-buy-now-label">{youLove ? 'You loved' : 'Ross loved'}</span>
             <span className="call-buy-now-product">{selectedProduct.name}</span>
             <span className="call-buy-now-price">{selectedProduct.price}</span>
           </div>
@@ -567,7 +554,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         </div>
       )}
 
-      {/* Love-it celebration overlay — shows the product the lover picked */}
+      {/* Love-it celebration overlay */}
       {bothLoveVisible && (
         <BothLoveIt
           product={lovedProduct}
@@ -584,14 +571,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         products={products}
         selectedId={selectedProduct.id}
         onSelect={handleSelectProduct}
-      />
-
-      {/* Chat panel */}
-      <ChatPanel
-        messages={messages}
-        onSend={handleSendMessage}
-        onReaction={handleReaction}
-        chatEndRef={chatEndRef}
       />
     </div>
   );

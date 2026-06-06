@@ -1,13 +1,13 @@
 .home {
   min-height: 100%;
-  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 24px;
+  padding: 40px 24px 32px;
   position: relative;
   overflow: hidden;
+  background: var(--bg);
 }
 
 .home-brand {
@@ -21,6 +21,7 @@
   letter-spacing: -1px;
   color: var(--ink);
   -webkit-text-stroke: 0.7px var(--ink);
+  animation: fadeInDown 0.5s ease-out 0.1s both;
 }
 
 .home-bg-glow {
@@ -32,6 +33,16 @@
   height: 600px;
   background: radial-gradient(circle, rgba(194, 247, 61, 0.12) 0%, transparent 70%);
   pointer-events: none;
+  animation: pulse 4s ease-in-out infinite;
+}
+
+.home-bg-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: radial-gradient(circle, var(--ink) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .home-content {
@@ -40,13 +51,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
-  animation: fadeIn 0.6s ease-out;
+  gap: 36px;
+  animation: fadeInUp 0.6s ease-out 0.1s both;
+  position: relative;
+  z-index: 1;
 }
 
 .home-header {
   text-align: center;
-  margin-top: 40px;
+  margin-top: 20px;
+  animation: fadeInUp 0.5s ease-out 0.2s both;
 }
 
 .home-logo {
@@ -58,41 +72,44 @@
 }
 
 .home-logo-icon {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 36px;
   line-height: 1;
+  animation: bounceIn 0.6s ease-out 0.3s both;
 }
 
 .home-logo-text {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.5px;
   color: var(--text-primary);
 }
 
 .home-tagline {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
-  letter-spacing: 2px;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
+  font-weight: 500;
 }
 
 .home-hero {
   text-align: center;
+  animation: fadeInUp 0.5s ease-out 0.35s both;
 }
 
-/* ── Pairing module (per StyleVerse Pairing design spec) ── */
+/* ── Pairing module ── */
 .pairing {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: 4px;
-  margin-bottom: 24px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .pair-person {
@@ -104,30 +121,36 @@
 
 .pair-avatar {
   position: relative;
-  width: 104px;
-  height: 104px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   border: 4px solid var(--green);
-  box-shadow: 0 10px 26px rgba(0, 130, 95, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 130, 95, 0.28);
   background-color: #e7e9e1;
   background-image:
     radial-gradient(42% 34% at 50% 33%, rgba(0, 130, 95, 0.8) 0%, transparent 72%),
     radial-gradient(70% 55% at 50% 108%, rgba(0, 130, 95, 0.62) 0%, transparent 70%),
     linear-gradient(180deg, #f1f2ec 0%, #dfe2d8 100%);
+  transition: transform 0.3s ease;
+}
+
+.pair-avatar:hover {
+  transform: scale(1.05);
 }
 
 .pair-live-dot {
   position: absolute;
   right: 2px;
   bottom: 6px;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--lime);
   border: 4px solid #fff;
   display: flex;
   align-items: center;
   justify-content: center;
+  animation: pulse 2s infinite;
 }
 
 .pair-live-dot::after {
@@ -160,7 +183,7 @@
 .pair-connector {
   position: relative;
   width: 80px;
-  height: 104px;
+  height: 108px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -179,29 +202,53 @@
 .pair-node {
   position: relative;
   z-index: 2;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: #fff;
   border: 2.5px dashed #c9ccc0;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.pair-node-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--lime);
+  animation: ringPulse 2s ease-out infinite;
+}
+
+.pair-node-icon {
   color: #8b8f84;
   font-size: 22px;
   font-weight: 400;
   line-height: 1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: relative;
+  z-index: 1;
 }
 
 .pair-invite-circle {
-  width: 104px;
-  height: 104px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   border: 3px dashed #c9ccc0;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.3s ease;
+  background: var(--bg);
+}
+
+.pair-invite-circle:hover {
+  border-color: var(--lime);
+  background: rgba(194, 247, 61, 0.05);
+}
+
+.pair-invite-icon {
   color: #a7aa9e;
   font-size: 44px;
   font-weight: 300;
@@ -223,26 +270,19 @@
   margin-top: 4px;
 }
 
-.home-hero-desc {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
 .home-actions {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
   width: 100%;
+  animation: fadeInUp 0.5s ease-out 0.45s both;
 }
 
 .home-cta {
   width: 100%;
   max-width: 320px;
-  padding: 16px 32px;
+  padding: 18px 32px;
   background: var(--green);
   color: var(--lime);
   border-radius: var(--radius-full);
@@ -252,44 +292,49 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   position: relative;
   overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
-.home-cta::before {
-  content: '';
+.home-cta-shimmer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 3s infinite;
 }
 
 .home-cta:hover {
   background: var(--green-light);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--green-glow);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
 }
 
 .home-cta:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98);
+  transition: all 0.1s ease;
 }
 
 .home-cta-icon {
   font-size: 20px;
+  position: relative;
+  z-index: 1;
 }
 
 .home-hint {
   font-size: 13px;
   color: var(--text-muted);
+  font-weight: 500;
 }
 
 .home-features {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
+  animation: fadeInUp 0.5s ease-out 0.55s both;
 }
 
 .home-feature {
@@ -300,18 +345,39 @@
   background: var(--bg-elevated);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
+  transition: all 0.25s ease;
 }
 
-.home-feature-icon {
-  font-size: 24px;
-  width: 40px;
-  height: 40px;
+.home-feature:hover {
+  transform: translateX(4px);
+  border-color: var(--lime);
+  background: rgba(194, 247, 61, 0.04);
+}
+
+.home-feature-icon-wrap {
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--bg-card);
   border-radius: var(--radius-sm);
   flex-shrink: 0;
+  transition: all 0.25s ease;
+}
+
+.home-feature:hover .home-feature-icon-wrap {
+  background: var(--lime);
+  transform: scale(1.1);
+}
+
+.home-feature-icon {
+  font-size: 22px;
+  transition: transform 0.25s ease;
+}
+
+.home-feature:hover .home-feature-icon {
+  transform: scale(1.15);
 }
 
 .home-feature h3 {
@@ -319,6 +385,7 @@
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 2px;
+  font-family: 'Space Grotesk', sans-serif;
 }
 
 .home-feature p {
