@@ -427,14 +427,39 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
 
   const handleToggleSpeaker = useCallback(() => {
     const co = callObjectRef.current;
+    const nextSpeakerOn = !speakerOn;
+    setSpeakerOn(nextSpeakerOn);
+
     if (co) {
       try {
-        co.setAudioOutputDevice(speakerOn ? 'default' : '');
+        // Method 1: Daily.co's setOutputDevice (preferred)
+        if (typeof co.setOutputDevice === 'function') {
+          co.setOutputDevice({
+            audioDeviceId: nextSpeakerOn ? 'default' : '',
+          });
+          return;
+        }
+        // Method 2: Daily.co's setAudioOutputDevice (legacy)
+        if (typeof co.setAudioOutputDevice === 'function') {
+          co.setAudioOutputDevice(nextSpeakerOn ? 'default' : '');
+          return;
+        }
       } catch (e) {
-        console.log('Speaker toggle not supported');
+        console.log('Daily speaker toggle failed, trying fallback:', e);
+      }
+
+      // Method 3: Fallback — setSinkId on all audio/video elements
+      try {
+        const audioElements = document.querySelectorAll('audio, video');
+        audioElements.forEach((el) => {
+          if (el.setSinkId) {
+            el.setSinkId(nextSpeakerOn ? 'default' : '');
+          }
+        });
+      } catch (e) {
+        console.log('setSinkId fallback also failed:', e);
       }
     }
-    setSpeakerOn(!speakerOn);
   }, [speakerOn]);
 
   const formatTime = (s) => {
@@ -445,6 +470,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
 
   const yourVideoStream = camOn ? (lucyStream || localStream) : null;
   const lovedProduct = youLove ? selectedProduct : friendProduct;
+  const isSolo = !remoteStream;
 
   if (countdown) {
     return <Countdown brand={brand} onDone={() => setCountdown(false)} />;
@@ -474,7 +500,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         </div>
         <div className="call-topbar-right">
           <div className="call-topbar-timer">{formatTime(callTime)}</div>
-          <button className="call-topbar-chat-toggle" onClick={() => setShowChat(!showChat)} aria-label="Toggle chat">
+          <button className={`call-topbar-chat-toggle ${showChat ? 'call-topbar-chat-toggle--active' : ''}`} onClick={() => setShowChat(!showChat)} aria-label="Toggle chat">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.2 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.2-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
@@ -488,7 +514,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       </div>
 
       {/* Video panes — full width, edge to edge */}
-      <div className="call-videos">
+      <div className={`call-videos ${isSolo ? 'call-videos--solo' : ''}`}>
         <VideoPane
           name="You"
           isYou={true}
@@ -498,17 +524,21 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
           color="green"
           videoStream={yourVideoStream}
           lucyActive={lucyState === 'active'}
+          isSolo={isSolo}
         />
-        <VideoPane
-          name="Ross"
-          isYou={false}
-          loveIt={friendLove}
-          onLoveIt={() => {}}
-          camOn={true}
-          color="purple"
-          videoStream={remoteStream}
-          lucyActive={false}
-        />
+        {remoteStream && (
+          <VideoPane
+            name="Ross"
+            isYou={false}
+            loveIt={friendLove}
+            onLoveIt={() => {}}
+            camOn={true}
+            color="purple"
+            videoStream={remoteStream}
+            lucyActive={false}
+            isSolo={false}
+          />
+        )}
       </div>
 
       {/* Chat overlay — bottom panel, doesn't shrink video */}

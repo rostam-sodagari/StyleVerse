@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import './VideoPane.css';
 
-export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color, videoStream, lucyActive }) {
+export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color, videoStream, lucyActive, isSolo }) {
   const accentColor = color === 'green' ? '#c2f73d' : '#26262a';
   const videoRef = useRef(null);
 
@@ -12,7 +12,7 @@ export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color,
   }, [videoStream]);
 
   return (
-    <div className="video-pane">
+    <div className={`video-pane ${isSolo ? 'video-pane--solo' : ''}`}>
       <div className={`video-pane-video ${lucyActive ? 'video-pane-video--lucy' : ''}`}>
         {camOn ? (
           <div className="video-pane-camera">
@@ -33,15 +33,27 @@ export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color,
                 {name[0]}
               </div>
             )}
-            {/* Minimal name label — top-left, tiny */}
+            {/* Name label — top-left */}
             <div className="video-pane-label">
               <span className="video-pane-label-name">{name}</span>
               {isYou && lucyActive && (
                 <span className="video-pane-label-ai">AI</span>
               )}
             </div>
-            {/* Love indicator — bottom-right, only when loved */}
-            {loveIt && (
+
+            {/* Floating Love button — bottom-left, on the video */}
+            {isYou && (
+              <button
+                className={`video-pane-floating-love ${loveIt ? 'video-pane-floating-love--active' : ''}`}
+                onClick={(e) => { e.stopPropagation(); onLoveIt(); }}
+                aria-label={loveIt ? 'Unlove' : 'Love it'}
+              >
+                <span>{loveIt ? '💚' : '🤍'}</span>
+              </button>
+            )}
+
+            {/* Love indicator — bottom-right when friend loves */}
+            {!isYou && loveIt && (
               <div className="video-pane-love-indicator">
                 <span>💚</span>
               </div>
@@ -56,16 +68,6 @@ export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color,
           </div>
         )}
       </div>
-
-      {/* Love button — outside the video pane, below it */}
-      {isYou && (
-        <button
-          className={`video-pane-love-btn ${loveIt ? 'video-pane-love-btn--active' : ''}`}
-          onClick={onLoveIt}
-        >
-          <span>{loveIt ? '💚 Loved' : '🤍 Love it'}</span>
-        </button>
-      )}
     </div>
   );
 }

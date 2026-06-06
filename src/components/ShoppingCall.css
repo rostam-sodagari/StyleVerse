@@ -162,6 +162,15 @@
   background: #0d0d0d;
 }
 
+/* When solo (only one participant), the video fills the entire screen */
+.call-videos--solo {
+  gap: 0;
+}
+
+.call-videos--solo > .video-pane {
+  flex: 1 0 100%;
+}
+
 /* Chat overlay — bottom sheet, doesn't touch video */
 .call-chat-overlay {
   position: absolute;
@@ -232,7 +241,7 @@
 /* Call controls — float over video, bottom center */
 .call-controls {
   position: absolute;
-  bottom: 160px;
+  bottom: 100px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -295,7 +304,7 @@
 /* Buy now bar */
 .call-buy-now-bar {
   position: absolute;
-  bottom: 140px;
+  bottom: 72px;
   left: 12px;
   right: 12px;
   display: flex;

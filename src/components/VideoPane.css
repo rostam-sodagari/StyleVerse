@@ -6,6 +6,11 @@
   position: relative;
 }
 
+/* When solo, video fills the entire screen */
+.video-pane--solo {
+  flex: 1 0 100%;
+}
+
 .video-pane-video {
   position: relative;
   border-radius: 0;
@@ -30,11 +35,12 @@
   background: #0d0d0d;
 }
 
-/* Real video feed — full bleed, no rounded corners */
+/* Real video feed — full bleed, no rounded corners, face-framing */
 .video-pane-feed {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
   border-radius: 0;
 }
 
@@ -78,23 +84,67 @@
   color: var(--ink);
 }
 
-/* Love indicator — bottom right corner */
-.video-pane-love-indicator {
+/* Floating love button — bottom-left, inside the video */
+.video-pane-floating-love {
   position: absolute;
-  bottom: 10px;
-  right: 10px;
+  bottom: 14px;
+  left: 14px;
   z-index: 5;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(0,0,0,0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 22px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: slideInBottom 0.3s ease-out;
+}
+
+.video-pane-floating-love:hover {
+  transform: scale(1.12);
+  background: rgba(0, 0, 0, 0.7);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.video-pane-floating-love:active {
+  transform: scale(0.92);
+  transition: all 0.1s ease;
+}
+
+.video-pane-floating-love--active {
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 4px 20px rgba(194, 247, 61, 0.4);
+  animation: heartbeat 0.6s ease;
+}
+
+.video-pane-floating-love--active:hover {
+  background: var(--lime-light);
+  box-shadow: 0 6px 24px rgba(194, 247, 61, 0.5);
+}
+
+/* Love indicator — bottom-right when friend loves */
+.video-pane-love-indicator {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
   animation: bounceIn 0.4s ease-out;
+  box-shadow: 0 4px 20px rgba(194, 247, 61, 0.4);
 }
 
 /* Avatar fallback */
@@ -125,46 +175,36 @@
   gap: 8px;
 }
 
-/* Love button — below video, clean */
-.video-pane-love-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px;
-  margin-top: 6px;
-  border-radius: var(--radius-full);
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.15);
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255,255,255,0.7);
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* Heartbeat animation */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.2); }
+  50% { transform: scale(1); }
+  75% { transform: scale(1.15); }
 }
 
-.video-pane-love-btn:hover {
-  background: rgba(255,255,255,0.15);
-  transform: translateY(-1px);
-  border-color: rgba(255,255,255,0.3);
+/* Slide in from bottom */
+@keyframes slideInBottom {
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 
-.video-pane-love-btn:active {
-  transform: scale(0.97);
-  transition: all 0.1s ease;
+/* Bounce in */
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.1); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-.video-pane-love-btn--active {
-  background: rgba(194, 247, 61, 0.9);
-  border-color: var(--lime);
-  color: var(--ink);
-  animation: heartbeat 0.6s ease;
-  box-shadow: 0 2px 12px rgba(194, 247, 61, 0.3);
+/* Scale in */
+@keyframes scaleIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-.video-pane-love-btn--active:hover {
-  background: rgba(194, 247, 61, 1);
-  box-shadow: 0 4px 16px rgba(194, 247, 61, 0.4);
+/* Fade in */
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
