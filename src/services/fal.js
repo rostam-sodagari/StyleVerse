@@ -11,9 +11,14 @@ const LUCY_ENDPOINT = 'decart/lucy2-vton/realtime';
 const DEFAULT_PROMPT =
   'Substitute the current top with the outfit from the reference image, matching its color, material, and fit';
 
+// Use direct API URL in production; proxy only works in dev
+const FAL_API_BASE =
+  import.meta.env.DEV
+    ? '/api/fal'  // Vite dev proxy
+    : 'https://rest.fal.ai';
+
 /**
  * Get a temporary auth token from fal.ai for realtime WebSocket connections.
- * Proxied through Vite (/api/fal -> https://rest.fal.ai) to avoid CORS in the browser.
  */
 async function getFalToken(appId) {
   // appId arrives as a full endpoint path e.g. "decart/lucy2-vton/realtime".
@@ -21,7 +26,10 @@ async function getFalToken(appId) {
   const parts = appId.split('/');
   const alias = parts.length >= 2 ? parts[1] : appId;
 
-  const res = await fetch('/api/fal/tokens/', {
+  const url = `${FAL_API_BASE}/tokens/`;
+  console.log('[fal] Getting token from:', url);
+
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -34,8 +42,9 @@ async function getFalToken(appId) {
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Failed to get fal token: ${err}`);
+    const errText = await res.text();
+    console.error('[fal] Token request failed:', res.status, errText);
+    throw new Error(`Failed to get fal token: ${res.status} ${errText}`);
   }
 
   // The endpoint returns the token as a bare JSON string (older proxies wrap it in { detail }).

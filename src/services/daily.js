@@ -2,13 +2,22 @@ import DailyIframe from '@daily-co/daily-js';
 
 const DAILY_API_KEY = import.meta.env.VITE_DAILY_API_KEY;
 
+// Use direct API URL in production; proxy only works in dev
+const DAILY_API_BASE =
+  import.meta.env.DEV
+    ? '/api/daily'  // Vite dev proxy
+    : 'https://api.daily.co';
+
 /**
  * Create or get a Daily.co room via the REST API.
  * If the room already exists (friend created it first), fetch it instead.
  */
 export async function createRoom(roomName) {
+  const url = `${DAILY_API_BASE}/v1/rooms`;
+  console.log('[Daily] Creating room at:', url);
+
   // Try creating the room first
-  const res = await fetch('/api/daily/v1/rooms', {
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -20,7 +29,7 @@ export async function createRoom(roomName) {
       properties: {
         exp: Math.floor(Date.now() / 1000) + 1800, // 30 min expiry
         max_participants: 2,
-        enable_chat: false, // we have our own chat
+        enable_chat: false,
         start_video_off: false,
         start_audio_off: false,
       },
@@ -33,7 +42,8 @@ export async function createRoom(roomName) {
   }
 
   // Room might already exist — fetch it instead
-  const getRes = await fetch(`/api/daily/v1/rooms/${roomName}`, {
+  const getUrl = `${DAILY_API_BASE}/v1/rooms/${roomName}`;
+  const getRes = await fetch(getUrl, {
     headers: {
       'Authorization': `Bearer ${DAILY_API_KEY}`,
     },
@@ -45,8 +55,9 @@ export async function createRoom(roomName) {
   }
 
   // Both failed
-  const err = await res.text();
-  throw new Error(`Failed to create/get room: ${err}`);
+  const errText = await res.text();
+  console.error('[Daily] create room failed:', res.status, errText);
+  throw new Error(`Failed to create/get room: ${errText || res.status}`);
 }
 
 /**
