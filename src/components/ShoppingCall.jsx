@@ -23,8 +23,8 @@ const FRIEND_MESSAGES = [
   'The fit is perfect!'
 ];
 
-// Lucy auto-disconnects after this many seconds of inactivity
-const LUCY_IDLE_TIMEOUT = 30;
+// Lucy auto-disconnects after this many seconds of inactivity (saves fal credits)
+const LUCY_IDLE_TIMEOUT = 120;
 
 export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const products = PRODUCTS[brand] || PRODUCTS['M&S'];
