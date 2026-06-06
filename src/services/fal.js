@@ -285,10 +285,11 @@ export function createLucyConnection({ cameraStream, outfitPrompt, garmentImageU
     },
   });
 
-  // Kick the socket open. The server sends `iceservers` on connect regardless of
-  // payload; without a first send() the fal client never opens the WebSocket.
-  log('Requesting WebRTC config…');
-  falConnection.send({ type: 'connect' });
+  // Kick the socket open AND prime the garment reference up front, so Lucy's very
+  // first transformed frame already uses the user's outfit instead of its default.
+  // (The server replies with `iceservers` regardless of the payload we send first.)
+  log('Requesting WebRTC config + priming outfit…');
+  sendOutfitParams();
 
   return {
     /**
