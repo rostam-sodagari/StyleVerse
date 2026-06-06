@@ -1,9 +1,9 @@
 .app {
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100%;
   background: #ffffff;
   color: #0d0d0d;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: hidden;
+  overflow-y: auto;
 }
