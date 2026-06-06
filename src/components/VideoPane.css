@@ -184,65 +184,20 @@
   color: var(--ink);
 }
 
-/* Floating love button — bottom-left, inside the video */
-.video-pane-floating-love {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  z-index: 5;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  animation: slideInBottom 0.3s ease-out;
-}
-
-.video-pane-floating-love:hover {
-  transform: scale(1.12);
-  background: rgba(0, 0, 0, 0.7);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.video-pane-floating-love:active {
-  transform: scale(0.92);
-  transition: all 0.1s ease;
-}
-
-.video-pane-floating-love--active {
-  background: var(--lime);
-  border-color: var(--lime);
-  box-shadow: 0 4px 20px rgba(194, 247, 61, 0.4);
-  animation: heartbeat 0.6s ease;
-}
-
-.video-pane-floating-love--active:hover {
-  background: var(--lime-light);
-  box-shadow: 0 6px 24px rgba(194, 247, 61, 0.5);
-}
-
-/* Love indicator — bottom-right when friend loves */
+/* Love indicator — top-right when friend loves */
 .video-pane-love-indicator {
   position: absolute;
-  bottom: 14px;
-  right: 14px;
+  top: 44px;
+  right: 10px;
   z-index: 5;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--lime);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 18px;
   animation: bounceIn 0.4s ease-out;
   box-shadow: 0 4px 20px rgba(194, 247, 61, 0.4);
 }

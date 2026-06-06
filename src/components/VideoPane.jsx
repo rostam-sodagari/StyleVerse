@@ -1,73 +1,59 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import './VideoPane.css';
 
-export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color, videoStream, lucyActive, isSolo, sinkId }) {
+export default function VideoPane({ name, isYou, loveIt, camOn, color, videoStream, lucyActive, isSolo, sinkId }) {
   const accentColor = color === 'green' ? '#c2f73d' : '#26262a';
   const videoRef = useRef(null);
+  const streamRef = useRef(null);
 
-  // Effect 1: Handle stream attachment / play (only when videoStream changes)
-  useLayoutEffect(() => {
+  // Effect 1: Attach stream and play (only when videoStream changes)
+  useEffect(() => {
     const el = videoRef.current;
     if (!el || !videoStream) return;
 
-    // Attach stream
-    el.srcObject = videoStream;
-    // Local video MUST be muted to prevent audio feedback loop
+    // Prevent re-attaching the same stream
+    if (streamRef.current === videoStream) return;
+    streamRef.current = videoStream;
+
+    // 1. MUTE FIRST (before attaching stream) to prevent any audio leak
     el.muted = isYou;
-    el.volume = 1;
 
-    console.log('[VideoPane] Stream attached:', videoStream.getTracks().map(t => t.kind), 'isYou:', isYou, 'muted:', el.muted);
+    // 2. Attach stream
+    el.srcObject = videoStream;
 
-    const onLoaded = () => {
-      console.log('[VideoPane] loadedmetadata — audioTracks:', el.audioTracks?.length, 'videoTracks:', el.videoTracks?.length);
-    };
-    el.addEventListener('loadedmetadata', onLoaded);
+    // 3. Set volume for remote video (speaker state)
+    if (!isYou) {
+      el.volume = sinkId === '' ? 0 : 1;
+    }
 
-    const onPlaying = () => {
-      console.log('[VideoPane] playing event');
-    };
-    el.addEventListener('playing', onPlaying);
+    console.log('[VideoPane] Attach', name, 'tracks:', videoStream.getTracks().map(t => t.kind), 'muted:', el.muted, 'volume:', el.volume);
 
+    // 4. Play
     const playPromise = el.play();
     if (playPromise !== undefined) {
       playPromise.catch((err) => {
-        console.warn('[VideoPane] play() failed:', err);
+        console.warn('[VideoPane] play() failed', name, ':', err.name);
       });
     }
 
     return () => {
-      el.removeEventListener('loadedmetadata', onLoaded);
-      el.removeEventListener('playing', onPlaying);
+      el.pause();
       el.srcObject = null;
+      streamRef.current = null;
     };
   }, [videoStream, isYou]); // Only re-run when stream or isYou changes
 
   // Effect 2: Handle speaker toggle — just adjust volume (no re-attach)
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = videoRef.current;
-    if (!el || !videoStream || isYou) return;
+    if (!el || !streamRef.current || isYou) return;
 
-    // sinkId='' means speaker OFF -> mute via volume=0
-    // sinkId='default' means speaker ON -> volume=1
     const targetVolume = sinkId === '' ? 0 : 1;
     if (el.volume !== targetVolume) {
       el.volume = targetVolume;
-      console.log('[VideoPane] Volume adjusted to', targetVolume, 'for speaker state');
+      console.log('[VideoPane] Volume', name, '→', targetVolume);
     }
-
-    // Also try setSinkId for hardware routing
-    if (el.setSinkId && sinkId) {
-      el.setSinkId(sinkId)
-        .then(() => console.log('[VideoPane] setSinkId applied:', sinkId))
-        .catch((err) => {
-          if (err.name === 'NotAllowedError') {
-            console.log('[VideoPane] setSinkId NotAllowedError');
-          } else {
-            console.warn('[VideoPane] setSinkId failed:', err.name);
-          }
-        });
-    }
-  }, [sinkId]); // Only re-run when sinkId changes
+  }, [sinkId, isYou, name]);
 
   return (
     <div className={`video-pane ${isSolo ? 'video-pane--solo' : ''}`}>
@@ -79,6 +65,7 @@ export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color,
                 ref={videoRef}
                 className="video-pane-feed"
                 playsInline
+                muted={isYou} // JSX attribute ensures muted before JS runs
                 mirror={isYou ? "true" : undefined}
               />
             ) : (
@@ -106,18 +93,7 @@ export default function VideoPane({ name, isYou, loveIt, onLoveIt, camOn, color,
               </div>
             )}
 
-            {/* Floating Love button — bottom-left, on the video */}
-            {isYou && (
-              <button
-                className={`video-pane-floating-love ${loveIt ? 'video-pane-floating-love--active' : ''}`}
-                onClick={(e) => { e.stopPropagation(); onLoveIt(); }}
-                aria-label={loveIt ? 'Unlove' : 'Love it'}
-              >
-                <span>{loveIt ? '💚' : '🤍'}</span>
-              </button>
-            )}
-
-            {/* Love indicator — bottom-right when friend loves */}
+            {/* Love indicator — top-right when friend loves */}
             {!isYou && loveIt && (
               <div className="video-pane-love-indicator">
                 <span>💚</span>

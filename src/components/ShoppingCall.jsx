@@ -27,8 +27,9 @@ const LUCY_IDLE_TIMEOUT = 120;
 
 export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const products = PRODUCTS[brand] || PRODUCTS['M&S'];
-  const [selectedProduct, setSelectedProduct] = useState(products[0]);
-  const [friendProduct, setFriendProduct] = useState(products[0]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [friendProduct, setFriendProduct] = useState(null);
+  const [shelfExpanded, setShelfExpanded] = useState(false);
   const [youLove, setYouLove] = useState(false);
   const [friendLove, setFriendLove] = useState(false);
   const [bothLove, setBothLove] = useState(false);
@@ -353,8 +354,8 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   }, [countdown, callState, products]);
 
   useEffect(() => {
-    setShowBuyNow(youLove || friendLove);
-  }, [youLove, friendLove]);
+    setShowBuyNow((youLove && selectedProduct) || (friendLove && friendProduct));
+  }, [youLove, friendLove, selectedProduct, friendProduct]);
 
   useEffect(() => {
     if ((youLove || friendLove) && !bothLove) {
@@ -436,6 +437,9 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     if (callObjectRef.current) {
       sendAppData(callObjectRef.current, { type: 'outfit-notification', productName: product.name, productId: product.id });
     }
+
+    // Auto-collapse shelf after selection to give more room to video
+    setTimeout(() => setShelfExpanded(false), 1500);
   }, [addMessage, connectLucy]);
 
   const handleLoveIt = useCallback(() => {
@@ -507,30 +511,19 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   }, [camOn]);
 
   const handleToggleSpeaker = useCallback(async () => {
-    const co = callObjectRef.current;
     const nextSpeakerOn = !speakerOn;
-    console.log('[Speaker] Toggle clicked, nextSpeakerOn:', nextSpeakerOn);
-
-    // Toggle state — VideoPane will mute/unmute via volume based on sinkId
     const newSinkId = nextSpeakerOn ? 'default' : '';
+    console.log('[Speaker] Toggle clicked. nextSpeakerOn:', nextSpeakerOn, 'newSinkId:', newSinkId);
+
     setSinkId(newSinkId);
     setSpeakerOn(nextSpeakerOn);
 
-    // Also try Daily.co API for completeness
-    if (co) {
-      try {
-        if (typeof co.setOutputDevice === 'function') {
-          console.log('[Speaker] Calling setOutputDevice, audioDeviceId:', newSinkId || 'default');
-          await co.setOutputDevice({ audioDeviceId: newSinkId || 'default' });
-          console.log('[Speaker] setOutputDevice succeeded');
-        } else if (typeof co.setAudioOutputDevice === 'function') {
-          await co.setAudioOutputDevice('default');
-          console.log('[Speaker] setAudioOutputDevice succeeded');
-        } else {
-          console.log('[Speaker] No Daily.co audio output API available');
-        }
-      } catch (e) {
-        console.warn('[Speaker] Daily.co API failed:', e);
+    // Directly set volume on all video elements (reliable, works everywhere)
+    const videoElements = document.querySelectorAll('video');
+    for (const el of videoElements) {
+      if (!el.muted) { // Only adjust unmuted videos (remote)
+        el.volume = newSinkId === '' ? 0 : 1;
+        console.log('[Speaker] Set video volume to', el.volume);
       }
     }
   }, [speakerOn]);
@@ -544,6 +537,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const yourVideoStream = camOn ? (lucyStream || localStream) : null;
   const lovedProduct = youLove ? selectedProduct : friendProduct;
   const isSolo = !remoteStream;
+  const selectedId = selectedProduct?.id || null;
 
   if (countdown) {
     return <Countdown brand={brand} onDone={() => setCountdown(false)} />;
@@ -626,8 +620,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         <VideoPane
           name="You"
           isYou={true}
-          loveIt={youLove}
-          onLoveIt={handleLoveIt}
+          loveIt={false}
           camOn={camOn}
           color="green"
           videoStream={yourVideoStream}
@@ -640,7 +633,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             name="Ross"
             isYou={false}
             loveIt={friendLove}
-            onLoveIt={() => {}}
             camOn={true}
             color="purple"
             videoStream={remoteStream}
@@ -727,10 +719,20 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             </svg>
           )}
         </button>
+        {/* Love button — only show when an outfit is selected */}
+        {selectedProduct && (
+          <button
+            className={`call-control-btn call-control-btn--love ${youLove ? 'call-control-btn--love-active' : ''}`}
+            onClick={handleLoveIt}
+            aria-label={youLove ? 'Unlove' : 'Love it'}
+          >
+            <span style={{ fontSize: 20 }}>{youLove ? '💚' : '🤍'}</span>
+          </button>
+        )}
       </div>
 
       {/* Buy now bar */}
-      {showBuyNow && !bothLoveVisible && (
+      {showBuyNow && selectedProduct && !bothLoveVisible && (
         <div className="call-buy-now-bar">
           <div className="call-buy-now-info">
             <span className="call-buy-now-product">{selectedProduct.name}</span>
@@ -746,7 +748,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       )}
 
       {/* Love-it celebration overlay */}
-      {bothLoveVisible && (
+      {bothLoveVisible && lovedProduct && (
         <BothLoveIt
           product={lovedProduct}
           bothLoved={youLove && friendLove}
@@ -760,8 +762,10 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       {/* Outfit shelf */}
       <OutfitShelf
         products={products}
-        selectedId={selectedProduct.id}
+        selectedId={selectedId}
         onSelect={handleSelectProduct}
+        expanded={shelfExpanded}
+        onToggleExpand={setShelfExpanded}
       />
     </div>
   );
