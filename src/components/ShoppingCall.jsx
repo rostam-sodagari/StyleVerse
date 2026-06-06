@@ -52,6 +52,10 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const [lucyTimer, setLucyTimer] = useState(null);
   const [showChat, setShowChat] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [showFlash, setShowFlash] = useState(false);
+  const [showTransition, setShowTransition] = useState(false);
+  const [polaroids, setPolaroids] = useState([]);
+  const [sinkId, setSinkId] = useState('default');
 
   const chatEndRef = useRef(null);
   const nextMsgId = useRef(3);
@@ -59,6 +63,9 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const lucyConnectionRef = useRef(null);
   const lucyIdleTimerRef = useRef(null);
   const controlsTimeoutRef = useRef(null);
+  const polaroidTriggeredRef = useRef(false);
+  const remoteAudioTrackRef = useRef(null);
+  const remoteVideoTrackRef = useRef(null);
 
   const addMessage = useCallback((msg) => {
     setMessages(prev => [...prev, { ...msg, id: nextMsgId.current++ }]);
@@ -194,14 +201,23 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
 
         if (cancelled) return;
 
-        co.on('participant-joined', () => {
+        co.on('participant-joined', (event) => {
           setCallState('ready');
           addMessage({ type: 'system', text: 'Ross joined the call!' });
+          console.log('[Remote] participant-joined:', event.participant?.session_id);
         });
 
         co.on('participant-left', () => {
           addMessage({ type: 'system', text: 'Ross left the call' });
           setRemoteStream(null);
+          remoteAudioTrackRef.current = null;
+          remoteVideoTrackRef.current = null;
+        });
+
+        co.on('participant-updated', (event) => {
+          if (!event.participant || event.participant.local) return;
+          const p = event.participant;
+          console.log('[Remote] participant-updated — audio:', p.audio, 'video:', p.video, 'tracks:', Object.keys(p.tracks || {}).length);
         });
 
         co.on('app-message', (event) => {
@@ -209,14 +225,46 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         });
 
         co.on('track-started', (event) => {
-          if (event.participant && !event.participant.local && event.track?.kind === 'video') {
-            const remoteMediaStream = new MediaStream([event.track]);
+          if (!event.participant || event.participant.local) return;
+          const track = event.track;
+          if (!track) return;
+
+          console.log('[Remote] track-started:', track.kind, 'enabled:', track.enabled, 'label:', track.label);
+
+          if (track.kind === 'video') {
+            remoteVideoTrackRef.current = track;
+            const tracks = [track];
+            if (remoteAudioTrackRef.current) {
+              tracks.push(remoteAudioTrackRef.current);
+            }
+            const remoteMediaStream = new MediaStream(tracks);
             setRemoteStream(remoteMediaStream);
+            console.log('[Remote] Video track started, stream created with', tracks.length, 'tracks:', tracks.map(t => t.kind));
+          } else if (track.kind === 'audio') {
+            remoteAudioTrackRef.current = track;
+            // If video already started, recreate stream with both tracks
+            if (remoteVideoTrackRef.current) {
+              const tracks = [remoteVideoTrackRef.current, track];
+              const remoteMediaStream = new MediaStream(tracks);
+              setRemoteStream(remoteMediaStream);
+              console.log('[Remote] Audio track started, added to existing stream');
+            } else {
+              console.log('[Remote] Audio track started, waiting for video...');
+            }
           }
         });
 
         co.on('track-stopped', (event) => {
-          if (event.participant && !event.participant.local) {
+          if (!event.participant || event.participant.local) return;
+          const track = event.track;
+          console.log('[Remote] track-stopped:', track?.kind, track?.label);
+          if (track?.kind === 'video') {
+            remoteVideoTrackRef.current = null;
+          } else if (track?.kind === 'audio') {
+            remoteAudioTrackRef.current = null;
+          }
+          // Only clear stream if both tracks are gone
+          if (!remoteVideoTrackRef.current && !remoteAudioTrackRef.current) {
             setRemoteStream(null);
           }
         });
@@ -315,6 +363,35 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     }
   }, [youLove, friendLove, bothLove]);
 
+  // Trigger Polaroid flash + add to wall when both love
+  useEffect(() => {
+    const product = youLove ? selectedProduct : friendProduct;
+    if (bothLove && product && !polaroidTriggeredRef.current) {
+      polaroidTriggeredRef.current = true;
+
+      // Camera flash
+      setShowFlash(true);
+      setTimeout(() => setShowFlash(false), 250);
+
+      // Add polaroid to wall after flash
+      setTimeout(() => {
+        setPolaroids(prev => [
+          ...prev,
+          {
+            id: Date.now(),
+            product: product,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            caption: `${brand} x ZYMIX`,
+          }
+        ]);
+      }, 400);
+    }
+
+    if (!bothLove) {
+      polaroidTriggeredRef.current = false;
+    }
+  }, [bothLove, youLove, selectedProduct, friendProduct, brand]);
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -349,6 +426,10 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     setBothLoveVisible(false);
     setShowBuyNow(false);
     addMessage({ type: 'system', text: `You are trying on the ${product.name}` });
+
+    // Trigger outfit change transition
+    setShowTransition(true);
+    setTimeout(() => setShowTransition(false), 800);
 
     connectLucy(product);
 
@@ -425,39 +506,31 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     setCamOn(!camOn);
   }, [camOn]);
 
-  const handleToggleSpeaker = useCallback(() => {
+  const handleToggleSpeaker = useCallback(async () => {
     const co = callObjectRef.current;
     const nextSpeakerOn = !speakerOn;
+    console.log('[Speaker] Toggle clicked, nextSpeakerOn:', nextSpeakerOn);
+
+    // Toggle state — VideoPane will mute/unmute via volume based on sinkId
+    const newSinkId = nextSpeakerOn ? 'default' : '';
+    setSinkId(newSinkId);
     setSpeakerOn(nextSpeakerOn);
 
+    // Also try Daily.co API for completeness
     if (co) {
       try {
-        // Method 1: Daily.co's setOutputDevice (preferred)
         if (typeof co.setOutputDevice === 'function') {
-          co.setOutputDevice({
-            audioDeviceId: nextSpeakerOn ? 'default' : '',
-          });
-          return;
-        }
-        // Method 2: Daily.co's setAudioOutputDevice (legacy)
-        if (typeof co.setAudioOutputDevice === 'function') {
-          co.setAudioOutputDevice(nextSpeakerOn ? 'default' : '');
-          return;
+          console.log('[Speaker] Calling setOutputDevice, audioDeviceId:', newSinkId || 'default');
+          await co.setOutputDevice({ audioDeviceId: newSinkId || 'default' });
+          console.log('[Speaker] setOutputDevice succeeded');
+        } else if (typeof co.setAudioOutputDevice === 'function') {
+          await co.setAudioOutputDevice('default');
+          console.log('[Speaker] setAudioOutputDevice succeeded');
+        } else {
+          console.log('[Speaker] No Daily.co audio output API available');
         }
       } catch (e) {
-        console.log('Daily speaker toggle failed, trying fallback:', e);
-      }
-
-      // Method 3: Fallback — setSinkId on all audio/video elements
-      try {
-        const audioElements = document.querySelectorAll('audio, video');
-        audioElements.forEach((el) => {
-          if (el.setSinkId) {
-            el.setSinkId(nextSpeakerOn ? 'default' : '');
-          }
-        });
-      } catch (e) {
-        console.log('setSinkId fallback also failed:', e);
+        console.warn('[Speaker] Daily.co API failed:', e);
       }
     }
   }, [speakerOn]);
@@ -478,6 +551,41 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
 
   return (
     <div className="call" onClick={resetControlsTimeout} onTouchStart={resetControlsTimeout}>
+      {/* Camera flash overlay */}
+      {showFlash && <div className="call-flash" />}
+
+      {/* Outfit change transition overlay */}
+      {showTransition && (
+        <div className="call-transition">
+          <div className="call-transition-ring" />
+        </div>
+      )}
+
+      {/* Polaroid wall — floating on the right */}
+      {polaroids.length > 0 && (
+        <div className="call-polaroid-wall">
+          {polaroids.map((p, i) => (
+            <div
+              key={p.id}
+              className="call-polaroid"
+              style={{
+                animationDelay: `${i * 0.1}s`,
+                '--rotation': `${-3 + (i % 3) * 3}deg`,
+                zIndex: polaroids.length - i,
+              }}
+            >
+              <div className="call-polaroid-image">
+                <img src={p.product.image} alt={p.product.name} loading="lazy" />
+              </div>
+              <div className="call-polaroid-meta">
+                <span className="call-polaroid-caption">{p.caption}</span>
+                <span className="call-polaroid-time">{p.timestamp}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Floating reactions */}
       <div className="call-floating-reactions">
         {floatingReactions.map(r => (
@@ -525,6 +633,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
           videoStream={yourVideoStream}
           lucyActive={lucyState === 'active'}
           isSolo={isSolo}
+          sinkId={sinkId}
         />
         {remoteStream && (
           <VideoPane
@@ -537,6 +646,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             videoStream={remoteStream}
             lucyActive={false}
             isSolo={false}
+            sinkId={sinkId}
           />
         )}
       </div>
