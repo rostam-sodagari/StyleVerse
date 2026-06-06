@@ -7,7 +7,7 @@ export const PRODUCTS = {
       image: '/outfits/Greendress.png',
       garmentImage: '/outfits/Greendress.png',
       buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a knee-length emerald green dress with a fitted waist, short sleeves, and a subtle A-line silhouette, matching the exact color and fabric texture from the reference image, keep the same pose, background and lighting',
       category: 'dresses',
     },
     {
@@ -17,7 +17,7 @@ export const PRODUCTS = {
       image: '/outfits/RedDress.png',
       garmentImage: '/outfits/RedDress.png',
       buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a vibrant red sleeveless midi dress with a scoop neckline, subtle drape, and soft jersey fabric, matching the exact color and material from the reference image, keep the same pose, background and lighting',
       category: 'dresses',
     },
     {
@@ -27,7 +27,7 @@ export const PRODUCTS = {
       image: '/outfits/Black&Whiledress.png',
       garmentImage: '/outfits/Black&Whiledress.png',
       buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a black and white geometric-print wrap dress, knee-length, with a V-neckline and short flutter sleeves, matching the exact pattern and fabric from the reference image, keep the same pose, background and lighting',
       category: 'dresses',
     },
     {
@@ -37,7 +37,7 @@ export const PRODUCTS = {
       image: '/outfits/GreenBlazer.png',
       garmentImage: '/outfits/GreenBlazer.png',
       buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a tailored forest green blazer, single-breasted, with a notched lapel, two-button closure, and structured shoulders, matching the exact color and wool-blend texture from the reference image, keep the same pose, background and lighting',
       category: 'outerwear',
     },
     {
@@ -47,7 +47,7 @@ export const PRODUCTS = {
       image: '/outfits/MensCasual.jpg',
       garmentImage: '/outfits/MensCasual.jpg',
       buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a casual men\'s outfit: a light blue oxford shirt with rolled sleeves and beige chinos, relaxed fit, matching the exact colors and cotton fabric from the reference image, keep the same pose, background and lighting',
       category: 'menswear',
     },
     {
@@ -57,7 +57,7 @@ export const PRODUCTS = {
       image: '/outfits/MensFormal.jpg',
       garmentImage: '/outfits/MensFormal.jpg',
       buyUrl: 'https://www.marksandspencer.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a men\'s formal navy suit, two-piece, single-breasted jacket with peak lapels and matching tailored trousers, crisp white dress shirt underneath, matching the exact color and wool texture from the reference image, keep the same pose, background and lighting',
       category: 'menswear',
     },
   ],
@@ -69,7 +69,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=512&h=640&fit=crop',
       buyUrl: 'https://www.zara.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with an oversized black blazer, relaxed fit, padded shoulders, wide lapels, single-breasted, matching the exact color and structured wool texture from the reference image, keep the same pose, background and lighting',
       category: 'outerwear',
     },
     {
@@ -79,7 +79,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=512&h=640&fit=crop',
       buyUrl: 'https://www.zara.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a satin slip dress, midi length, cowl neckline, thin adjustable straps, champagne or light gold color, matching the exact sheen and silky texture from the reference image, keep the same pose, background and lighting',
       category: 'dresses',
     },
     {
@@ -89,7 +89,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=512&h=640&fit=crop',
       buyUrl: 'https://www.zara.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a matching knit co-ord set: a cropped crew-neck sweater and high-waisted wide-leg trousers, soft ribbed texture, neutral oatmeal color, matching the exact color and knit texture from the reference image, keep the same pose, background and lighting',
       category: 'sets',
     },
     {
@@ -99,7 +99,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=512&h=640&fit=crop',
       buyUrl: 'https://www.zara.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current bottom with high-waisted beige cargo trousers, relaxed fit, multiple flap pockets, straight leg, cotton twill fabric, matching the exact color and utilitarian texture from the reference image, keep the same pose, background and lighting',
       category: 'trousers',
     },
     {
@@ -109,7 +109,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=512&h=640&fit=crop',
       buyUrl: 'https://www.zara.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a cropped black leather jacket, biker style, zippered front, silver hardware, slightly boxy fit, matching the exact color and glossy leather texture from the reference image, keep the same pose, background and lighting',
       category: 'outerwear',
     },
     {
@@ -119,7 +119,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=512&h=640&fit=crop',
       buyUrl: 'https://www.zara.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a white ruffle blouse, high neck, tiered ruffle details down the front, long sleeves with elastic cuffs, lightweight cotton, matching the exact color and delicate ruffle texture from the reference image, keep the same pose, background and lighting',
       category: 'tops',
     }
   ],
@@ -131,7 +131,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=512&h=640&fit=crop',
       buyUrl: 'https://www.asos.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a corset mini dress, structured bodice with boning, sweetheart neckline, thin straps, flared skirt, satin fabric in a soft pastel color, matching the exact color and corset structure from the reference image, keep the same pose, background and lighting',
       category: 'dresses',
     },
     {
@@ -141,7 +141,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=512&h=640&fit=crop',
       buyUrl: 'https://www.asos.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a short cropped puffer jacket, quilted, high collar, zippered front, matte black finish, lightweight nylon, matching the exact color and puffer volume from the reference image, keep the same pose, background and lighting',
       category: 'outerwear',
     },
     {
@@ -151,7 +151,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=512&h=640&fit=crop',
       buyUrl: 'https://www.asos.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current bottom with high-waisted wide-leg jeans, dark indigo wash, rigid denim, full-length, clean hem, matching the exact color and denim texture from the reference image, keep the same pose, background and lighting',
       category: 'trousers',
     },
     {
@@ -161,7 +161,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=512&h=640&fit=crop',
       buyUrl: 'https://www.asos.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current top with a long-sleeve mesh top, sheer black fabric, high neck, fitted, layered over a black cami, matching the exact color and translucent mesh texture from the reference image, keep the same pose, background and lighting',
       category: 'tops',
     },
     {
@@ -171,7 +171,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=512&h=640&fit=crop',
       buyUrl: 'https://www.asos.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current bottom with tailored Bermuda shorts, high waist, structured pleats, hidden zip, khaki or tan color, crisp cotton-linen blend, matching the exact color and tailored texture from the reference image, keep the same pose, background and lighting',
       category: 'trousers',
     },
     {
@@ -181,7 +181,7 @@ export const PRODUCTS = {
       image: 'https://images.unsplash.com/photo-1583496661160-fb5886a0uj9a?w=300&h=400&fit=crop',
       garmentImage: 'https://images.unsplash.com/photo-1583496661160-fb5886a0uj9a?w=512&h=640&fit=crop',
       buyUrl: 'https://www.asos.com/',
-      lucyPrompt: 'Substitute the current top with the outfit from the reference image, matching its color, material, and fit',
+      lucyPrompt: 'Replace the current bottom with a satin maxi skirt, floor length, A-line, elastic waist, lustrous champagne or soft gold color, matching the exact color and silky drape from the reference image, keep the same pose, background and lighting',
       category: 'skirts',
     }
   ]

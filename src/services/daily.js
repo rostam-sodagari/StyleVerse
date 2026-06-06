@@ -76,7 +76,7 @@ export async function joinRoom(roomUrl, customVideoTrack) {
  */
 export async function getCameraStream() {
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: 640, height: 480, facingMode: 'user' },
+    video: { width: 1280, height: 720, facingMode: 'user' },
     audio: true,
   });
   return stream;

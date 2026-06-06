@@ -142,6 +142,7 @@ export function createLucyConnection({ cameraStream, outfitPrompt, garmentImageU
     falConnection.send({
       prompt: currentPrompt || DEFAULT_PROMPT,
       reference_image_url: currentGarmentUrl || '',
+      enhance_prompt: true,
     });
     log('Outfit params sent → ' + (currentGarmentUrl ? currentGarmentUrl.slice(0, 60) + '…' : 'none'));
   };
@@ -209,6 +210,7 @@ export function createLucyConnection({ cameraStream, outfitPrompt, garmentImageU
         sdp: peerConnection.localDescription.sdp,
         prompt: currentPrompt || DEFAULT_PROMPT,
         reference_image_url: currentGarmentUrl || '',
+        enhance_prompt: true,
       });
       log('Offer sent → waiting for answer…');
     } catch (err) {
