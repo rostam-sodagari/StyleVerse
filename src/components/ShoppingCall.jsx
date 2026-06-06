@@ -36,6 +36,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const [showBuyNow, setShowBuyNow] = useState(false);
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
+  const [speakerOn, setSpeakerOn] = useState(true);
   const [countdown, setCountdown] = useState(true);
   const [callTime, setCallTime] = useState(0);
   const [messages, setMessages] = useState([
@@ -49,13 +50,15 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const [callState, setCallState] = useState('connecting');
   const [lucyState, setLucyState] = useState('idle');
   const [lucyTimer, setLucyTimer] = useState(null);
-  const [showChat, setShowChat] = useState(true);
+  const [showChat, setShowChat] = useState(false);
+  const [showControls, setShowControls] = useState(true);
 
   const chatEndRef = useRef(null);
   const nextMsgId = useRef(3);
   const callObjectRef = useRef(null);
   const lucyConnectionRef = useRef(null);
   const lucyIdleTimerRef = useRef(null);
+  const controlsTimeoutRef = useRef(null);
 
   const addMessage = useCallback((msg) => {
     setMessages(prev => [...prev, { ...msg, id: nextMsgId.current++ }]);
@@ -316,6 +319,28 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Auto-hide controls after inactivity
+  const resetControlsTimeout = useCallback(() => {
+    if (controlsTimeoutRef.current) {
+      clearTimeout(controlsTimeoutRef.current);
+    }
+    setShowControls(true);
+    controlsTimeoutRef.current = setTimeout(() => {
+      if (!showChat) {
+        setShowControls(false);
+      }
+    }, 4000);
+  }, [showChat]);
+
+  useEffect(() => {
+    resetControlsTimeout();
+    return () => {
+      if (controlsTimeoutRef.current) {
+        clearTimeout(controlsTimeoutRef.current);
+      }
+    };
+  }, [resetControlsTimeout]);
+
   const handleSelectProduct = useCallback((product) => {
     setSelectedProduct(product);
     setYouLove(false);
@@ -400,6 +425,18 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     setCamOn(!camOn);
   }, [camOn]);
 
+  const handleToggleSpeaker = useCallback(() => {
+    const co = callObjectRef.current;
+    if (co) {
+      try {
+        co.setAudioOutputDevice(speakerOn ? 'default' : '');
+      } catch (e) {
+        console.log('Speaker toggle not supported');
+      }
+    }
+    setSpeakerOn(!speakerOn);
+  }, [speakerOn]);
+
   const formatTime = (s) => {
     const m = Math.floor(s / 60);
     const sec = s % 60;
@@ -414,7 +451,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   }
 
   return (
-    <div className="call">
+    <div className="call" onClick={resetControlsTimeout} onTouchStart={resetControlsTimeout}>
       {/* Floating reactions */}
       <div className="call-floating-reactions">
         {floatingReactions.map(r => (
@@ -422,8 +459,8 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         ))}
       </div>
 
-      {/* Top bar */}
-      <div className="call-topbar">
+      {/* Top bar — minimal, auto-hides */}
+      <div className={`call-topbar ${showControls ? 'call-topbar--visible' : 'call-topbar--hidden'}`}>
         <div className="call-topbar-left">
           <div className="call-topbar-brand">
             <span className="call-topbar-brand-icon">
@@ -431,64 +468,62 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             </span>
             <span className="call-topbar-brand-name">{brand}</span>
           </div>
-          <div className="call-topbar-divider" />
-          <div className="call-topbar-lucy-status">
-            {lucyState === 'active' && lucyTimer !== null && (
-              <span className="lucy-badge lucy-badge--timer">Lucy live · {lucyTimer}s</span>
-            )}
-            {lucyState === 'active' && lucyTimer === null && (
-              <span className="lucy-badge">Lucy live</span>
-            )}
-            {lucyState === 'connecting' && <span className="lucy-badge lucy-badge--connecting">Lucy loading…</span>}
-            {lucyState === 'error' && <span className="lucy-badge lucy-badge--off">Lucy off</span>}
-          </div>
+          {lucyState === 'active' && (
+            <span className="call-topbar-lucy-dot" />
+          )}
         </div>
         <div className="call-topbar-right">
           <div className="call-topbar-timer">{formatTime(callTime)}</div>
           <button className="call-topbar-chat-toggle" onClick={() => setShowChat(!showChat)} aria-label="Toggle chat">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.2 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.2-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </button>
-          <button className="call-topbar-end" onClick={handleEnd}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <button className="call-topbar-end" onClick={handleEnd} aria-label="End call">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
             </svg>
           </button>
         </div>
       </div>
 
-      {/* Main content area */}
-      <div className="call-main">
-        {/* Video panes */}
-        <div className="call-videos">
-          <VideoPane
-            name="You"
-            product={selectedProduct}
-            isYou={true}
-            loveIt={youLove}
-            onLoveIt={handleLoveIt}
-            camOn={camOn}
-            color="green"
-            videoStream={yourVideoStream}
-            lucyActive={lucyState === 'active'}
-          />
-          <VideoPane
-            name="Ross"
-            product={friendProduct}
-            isYou={false}
-            loveIt={friendLove}
-            onLoveIt={() => {}}
-            camOn={true}
-            color="purple"
-            videoStream={remoteStream}
-            lucyActive={false}
-          />
-        </div>
+      {/* Video panes — full width, edge to edge */}
+      <div className="call-videos">
+        <VideoPane
+          name="You"
+          isYou={true}
+          loveIt={youLove}
+          onLoveIt={handleLoveIt}
+          camOn={camOn}
+          color="green"
+          videoStream={yourVideoStream}
+          lucyActive={lucyState === 'active'}
+        />
+        <VideoPane
+          name="Ross"
+          isYou={false}
+          loveIt={friendLove}
+          onLoveIt={() => {}}
+          camOn={true}
+          color="purple"
+          videoStream={remoteStream}
+          lucyActive={false}
+        />
+      </div>
 
-        {/* Chat panel (collapsible) */}
-        {showChat && (
-          <div className="call-chat-wrapper">
+      {/* Chat overlay — bottom panel, doesn't shrink video */}
+      {showChat && (
+        <div className="call-chat-overlay" onClick={(e) => e.stopPropagation()}>
+          <div className="call-chat-overlay-backdrop" onClick={() => setShowChat(false)} />
+          <div className="call-chat-panel">
+            <div className="call-chat-panel-header">
+              <span className="call-chat-panel-title">Chat</span>
+              <button className="call-chat-panel-close" onClick={() => setShowChat(false)} aria-label="Close chat">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </button>
+            </div>
             <ChatPanel
               messages={messages}
               onSend={handleSendMessage}
@@ -496,11 +531,11 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
               chatEndRef={chatEndRef}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Call controls */}
-      <div className="call-controls">
+      {/* Call controls — float over video, auto-hide */}
+      <div className={`call-controls ${showControls ? 'call-controls--visible' : 'call-controls--hidden'}`}>
         <button
           className={`call-control-btn ${micOn ? '' : 'call-control-btn--off'}`}
           onClick={handleToggleMic}
@@ -535,13 +570,29 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             </svg>
           )}
         </button>
+        <button
+          className={`call-control-btn ${speakerOn ? '' : 'call-control-btn--off'}`}
+          onClick={handleToggleSpeaker}
+          aria-label={speakerOn ? 'Switch to earpiece' : 'Switch to speaker'}
+        >
+          {speakerOn ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M11 5L6 9H2v6h4l5 4V5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M11 5L6 9H2v6h4l5 4V5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M23 9l-6 6M17 9l6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          )}
+        </button>
       </div>
 
       {/* Buy now bar */}
       {showBuyNow && !bothLoveVisible && (
         <div className="call-buy-now-bar">
           <div className="call-buy-now-info">
-            <span className="call-buy-now-label">{youLove ? 'You loved' : 'Ross loved'}</span>
             <span className="call-buy-now-product">{selectedProduct.name}</span>
             <span className="call-buy-now-price">{selectedProduct.price}</span>
           </div>

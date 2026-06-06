@@ -4,58 +4,97 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   background: var(--bg);
   position: relative;
   overflow: hidden;
+  animation: fadeIn 0.3s ease-out;
+  transition: opacity 0.5s ease-out;
 }
 
-.countdown::before {
-  content: '';
+.countdown--fade {
+  opacity: 0;
+}
+
+/* Animated ring background */
+.countdown-ring {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(194, 247, 61, 0.18) 0%, transparent 70%);
-  pointer-events: none;
-  animation: pulse 3s ease-in-out infinite;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  border: 1px solid rgba(194, 247, 61, 0.15);
+  animation: ringExpand 3s ease-out forwards;
 }
 
-.countdown::after {
-  content: '';
+.countdown-ring-inner {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.02;
-  background-image: radial-gradient(circle, var(--ink) 1px, transparent 1px);
-  background-size: 24px 24px;
+  inset: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(194, 247, 61, 0.1);
+  animation: ringExpand 3s ease-out 0.2s forwards;
+}
+
+@keyframes ringExpand {
+  0% { transform: scale(0.8); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(1.2); opacity: 0; }
+}
+
+.countdown-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
 }
 
 .countdown-brand {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--green-light);
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 4px;
-  animation: fadeInUp 0.5s ease-out 0.1s both;
+  letter-spacing: 5px;
+  animation: fadeInUp 0.4s ease-out 0.1s both;
 }
 
 .countdown-number {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 96px;
+  font-size: 140px;
   font-weight: 800;
   color: var(--text-primary);
-  animation: countdown 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   line-height: 1;
-  text-shadow: 0 4px 30px rgba(0,0,0,0.08);
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: countPop 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  letter-spacing: -4px;
 }
 
-.countdown-subtitle {
-  font-size: 18px;
-  color: var(--text-secondary);
-  font-weight: 500;
-  animation: fadeInUp 0.5s ease-out 0.2s both;
+@keyframes countPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  40% { transform: scale(1.15); opacity: 1; }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.countdown-track {
+  width: 120px;
+  height: 3px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  animation: fadeInUp 0.4s ease-out 0.2s both;
+}
+
+.countdown-track-fill {
+  height: 100%;
+  background: var(--lime);
+  border-radius: 3px;
+  transition: width 0.9s linear;
 }
