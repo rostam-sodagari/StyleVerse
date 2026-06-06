@@ -10,6 +10,19 @@
   overflow: hidden;
 }
 
+.home-brand {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  z-index: 2;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--ink);
+  -webkit-text-stroke: 0.7px var(--ink);
+}
+
 .home-bg-glow {
   position: absolute;
   top: -30%;
@@ -33,6 +46,7 @@
 
 .home-header {
   text-align: center;
+  margin-top: 40px;
 }
 
 .home-logo {
@@ -44,8 +58,13 @@
 }
 
 .home-logo-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  line-height: 1;
 }
 
 .home-logo-text {
@@ -67,82 +86,141 @@
   text-align: center;
 }
 
-.home-hero-visual {
+/* ── Pairing module (per StyleVerse Pairing design spec) ── */
+.pairing {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 16px;
+  gap: 4px;
   margin-bottom: 24px;
 }
 
-.home-hero-phone {
+.pair-person {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  width: 118px;
 }
 
-.home-hero-avatar {
+.pair-avatar {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 4px solid var(--green);
+  box-shadow: 0 10px 26px rgba(0, 130, 95, 0.28);
+  background-color: #e7e9e1;
+  background-image:
+    radial-gradient(42% 34% at 50% 33%, rgba(0, 130, 95, 0.8) 0%, transparent 72%),
+    radial-gradient(70% 55% at 50% 108%, rgba(0, 130, 95, 0.62) 0%, transparent 70%),
+    linear-gradient(180deg, #f1f2ec 0%, #dfe2d8 100%);
+}
+
+.pair-live-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--lime);
+  border: 4px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pair-live-dot::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0d5e2a;
+}
+
+.pair-name {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--ink);
+  margin-top: 12px;
+  letter-spacing: -0.5px;
+}
+
+.pair-badge {
+  margin-top: 6px;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: #0d5e2a;
+  background: rgba(189, 240, 74, 0.55);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.pair-connector {
   position: relative;
   width: 80px;
-  height: 100px;
-  background: var(--bg-card);
-  border-radius: var(--radius-md);
+  height: 104px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
-.home-hero-avatar-inner {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 700;
-  color: white;
-}
-
-.home-hero-outfit-tag {
+.pair-line {
   position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  padding: 2px 8px;
-  font-size: 9px;
-  color: var(--text-secondary);
-  white-space: nowrap;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 3px dashed #c9ccc0;
+  transform: translateY(-50%);
 }
 
-.home-hero-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.home-hero-divider {
+.pair-node {
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px dashed #c9ccc0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  color: #8b8f84;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.home-hero-line {
-  width: 20px;
-  height: 1px;
-  background: var(--border);
+.pair-invite-circle {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 3px dashed #c9ccc0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a7aa9e;
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1;
 }
 
-.home-hero-x {
+.pair-invite-label {
+  font-weight: 800;
   font-size: 16px;
-  color: var(--lime);
-  font-weight: 700;
-  -webkit-text-stroke: 0.6px var(--ink);
+  color: #8b8f84;
+  margin-top: 12px;
+  letter-spacing: -0.4px;
+}
+
+.pair-invite-sub {
+  font-size: 13px;
+  color: #aeb1a6;
+  font-weight: 600;
+  margin-top: 4px;
 }
 
 .home-hero-desc {

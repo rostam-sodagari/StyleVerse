@@ -331,25 +331,14 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
     return () => clearInterval(interval);
   }, [countdown, callState, products]);
 
-  // Friend auto-loves sometimes
-  useEffect(() => {
-    if (youLove && !friendLove && !bothLove) {
-      const timer = setTimeout(() => {
-        setFriendLove(true);
-        addMessage({ type: 'system', text: 'Ross loves this one!' });
-      }, 1500 + Math.random() * 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [youLove, friendLove, bothLove]);
-
   // Show buy now when either person loves it
   useEffect(() => {
     setShowBuyNow(youLove || friendLove);
   }, [youLove, friendLove]);
 
-  // Check both love — triggers the celebration
+  // Celebrate as soon as EITHER person loves it — no need to wait for both.
   useEffect(() => {
-    if (youLove && friendLove && !bothLove) {
+    if ((youLove || friendLove) && !bothLove) {
       setBothLove(true);
       setTimeout(() => setBothLoveVisible(true), 100);
     }
@@ -459,6 +448,9 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   // Video for "You" pane: Lucy output if active, otherwise raw camera
   const yourVideoStream = camOn ? (lucyStream || localStream) : null;
 
+  // The product to celebrate/buy: yours if you loved it, otherwise the friend's
+  const lovedProduct = youLove ? selectedProduct : friendProduct;
+
   if (countdown) {
     return <Countdown brand={brand} onDone={() => setCountdown(false)} />;
   }
@@ -488,7 +480,6 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             <span className="lucy-badge">Lucy live</span>
           )}
           {lucyState === 'connecting' && <span className="lucy-badge lucy-badge--connecting">Lucy loading…</span>}
-          {lucyState === 'idle' && <span className="lucy-badge lucy-badge--idle">Lucy standby</span>}
           {lucyState === 'error' && <span className="lucy-badge lucy-badge--off">Lucy off</span>}
         </div>
         <div className="call-topbar-timer">{formatTime(callTime)}</div>
@@ -576,11 +567,12 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         </div>
       )}
 
-      {/* Both love it celebration overlay */}
+      {/* Love-it celebration overlay — shows the product the lover picked */}
       {bothLoveVisible && (
         <BothLoveIt
-          product={selectedProduct}
-          onBuy={() => window.open(selectedProduct.buyUrl, '_blank')}
+          product={lovedProduct}
+          bothLoved={youLove && friendLove}
+          onBuy={() => window.open(lovedProduct.buyUrl, '_blank')}
           onDismiss={() => {
             setBothLoveVisible(false);
           }}

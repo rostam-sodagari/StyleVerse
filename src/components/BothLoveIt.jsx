@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './BothLoveIt.css';
 
-export default function BothLoveIt({ product, onBuy, onDismiss }) {
+export default function BothLoveIt({ product, onBuy, onDismiss, bothLoved = false }) {
   const [confetti, setConfetti] = useState([]);
 
   useEffect(() => {
@@ -40,10 +40,10 @@ export default function BothLoveIt({ product, onBuy, onDismiss }) {
       <div className="both-love-content">
         <div className="both-love-hearts">
           <span className="both-love-heart">💚</span>
-          <span className="both-love-heart">💚</span>
+          {bothLoved && <span className="both-love-heart">💚</span>}
         </div>
-        <h2 className="both-love-title">Both love it!</h2>
-        <p className="both-love-subtitle">Buy together</p>
+        <h2 className="both-love-title">{bothLoved ? 'Both love it!' : 'Love it!'}</h2>
+        <p className="both-love-subtitle">{bothLoved ? 'Buy together' : 'Buy it now'}</p>
         <div className="both-love-product">
           <span className="both-love-product-name">{product.name}</span>
           <span className="both-love-product-price">{product.price}</span>
