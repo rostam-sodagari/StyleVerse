@@ -75,6 +75,16 @@
 
 .call-topbar-brand-icon {
   font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.call-topbar-brand-icon img {
+  height: 22px;
+  width: auto;
+  max-width: 48px;
+  object-fit: contain;
+  display: block;
 }
 
 .call-topbar-brand-name {

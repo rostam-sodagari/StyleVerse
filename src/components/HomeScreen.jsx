@@ -4,7 +4,9 @@ import './HomeScreen.css';
 export default function HomeScreen({ onShopWithFriend }) {
   return (
     <div className="home">
-      <div className="home-brand">ZYMIX</div>
+      <div className="home-brand">
+        <img className="home-brand-img" src="/logo/Zymix-logo.png" alt="ZYMIX" />
+      </div>
       <div className="home-bg-glow" />
       <div className="home-bg-pattern" />
       <div className="home-content">

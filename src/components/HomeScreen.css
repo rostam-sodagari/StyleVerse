@@ -12,9 +12,12 @@
 
 .home-brand {
   position: absolute;
-  top: 22px;
-  left: 24px;
+  top: 20px;
+  left: 22px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: 24px;
   font-weight: 700;
@@ -22,6 +25,12 @@
   color: var(--ink);
   -webkit-text-stroke: 0.7px var(--ink);
   animation: fadeInDown 0.5s ease-out 0.1s both;
+}
+
+.home-brand-img {
+  height: 34px;
+  width: auto;
+  display: block;
 }
 
 .home-bg-glow {

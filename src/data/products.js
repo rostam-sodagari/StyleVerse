@@ -188,10 +188,17 @@ export const PRODUCTS = {
 };
 
 export const BRANDS = [
-  { id: 'ms', name: 'M&S', logo: '🧥', color: '#00825F' },
-  { id: 'zara', name: 'Zara', logo: '✨', color: '#1a1a2e' },
-  { id: 'asos', name: 'ASOS', logo: '🔥', color: '#e63946' }
+  { id: 'ms', name: 'M&S', logo: '🧥', logoImg: '/logo/m&s-logo.png', color: '#00825F' },
+  { id: 'zara', name: 'Zara', logo: '✨', logoImg: '/logo/zara-logo.png', color: '#1a1a2e' },
+  { id: 'asos', name: 'ASOS', logo: '🔥', logoImg: '/logo/asos-logo.png', color: '#e63946' }
 ];
+
+// Brand name -> logo image path (used by screens that only know the brand name)
+export const BRAND_LOGOS = {
+  'M&S': '/logo/m&s-logo.png',
+  'Zara': '/logo/zara-logo.png',
+  'ASOS': '/logo/asos-logo.png',
+};
 
 export const REACTIONS = [
   { id: 'fire', emoji: '🔥', label: 'Fire' },

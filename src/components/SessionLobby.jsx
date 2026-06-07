@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoom } from '../services/daily';
+import { BRAND_LOGOS } from '../data/products';
 import './SessionLobby.css';
 
 export default function SessionLobby({ brand, sessionId, isJoining, onStart, onBack }) {
@@ -53,7 +54,7 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
       <div className="lobby-content">
         <div className="lobby-brand-badge">
           <span className="lobby-brand-icon">
-            {brand === 'M&S' ? '🧥' : brand === 'Zara' ? '✨' : '🔥'}
+            <img src={BRAND_LOGOS[brand]} alt={brand} />
           </span>
           <span className="lobby-brand-name">{brand}</span>
         </div>

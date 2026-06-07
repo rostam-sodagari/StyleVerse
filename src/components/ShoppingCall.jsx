@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import DailyIframe from '@daily-co/daily-js';
-import { PRODUCTS, REACTIONS } from '../data/products';
+import { PRODUCTS, REACTIONS, BRAND_LOGOS } from '../data/products';
 import { getCameraStream, leaveRoom, sendAppData } from '../services/daily';
 import { createLucyConnection, uploadGarmentImage } from '../services/fal';
 import VideoPane from './VideoPane';
@@ -600,7 +600,7 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         <div className="call-topbar-left">
           <div className="call-topbar-brand">
             <span className="call-topbar-brand-icon">
-              {brand === 'M&S' ? '🧥' : brand === 'Zara' ? '✨' : '🔥'}
+              <img src={BRAND_LOGOS[brand]} alt={brand} />
             </span>
             <span className="call-topbar-brand-name">{brand}</span>
           </div>

@@ -27,8 +27,8 @@ export default function BrandPicker({ onSelect, onBack }) {
           >
             <div className="brand-card-bg" style={{ background: brand.color }} />
             <div className="brand-card-content">
-              <div className="brand-card-icon" style={{ background: brand.color }}>
-                <span>{brand.logo}</span>
+              <div className="brand-card-icon">
+                <img className="brand-card-logo" src={brand.logoImg} alt={brand.name} />
               </div>
               <div className="brand-card-info">
                 <h2 className="brand-card-name">{brand.name}</h2>
