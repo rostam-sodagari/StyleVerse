@@ -139,7 +139,7 @@ export default function SessionLobby({ brand, sessionId, isJoining, onStart, onB
         </button>
 
         <p className="lobby-note">
-          Opens a live video call via Daily.co — camera access required
+          Starts a live video call - camera access required
         </p>
       </div>
     </div>
