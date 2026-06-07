@@ -8,7 +8,49 @@ import OutfitShelf from './OutfitShelf';
 import ChatPanel from './ChatPanel';
 import BothLoveIt from './BothLoveIt';
 import Countdown from './Countdown';
+import PhotoBooth from './PhotoBooth';
 import './ShoppingCall.css';
+
+// Draw a video frame into a rect, cropped to fill it (like object-fit: cover).
+function drawCover(ctx, v, dx, dy, dw, dh) {
+  const vw = v.videoWidth;
+  const vh = v.videoHeight;
+  if (!vw || !vh) return;
+  const scale = Math.max(dw / vw, dh / vh);
+  const sw = dw / scale;
+  const sh = dh / scale;
+  const sx = (vw - sw) / 2;
+  const sy = (vh - sh) / 2;
+  ctx.drawImage(v, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+// Capture the on-screen video panes (You + friend) into one image — as-is, no AI.
+function captureScreenshot() {
+  return new Promise((resolve, reject) => {
+    const vids = Array.from(document.querySelectorAll('.call-videos video'))
+      .filter((v) => v.videoWidth > 0 && v.readyState >= 2);
+    if (vids.length === 0) {
+      reject(new Error('Camera is off — turn it on to take a photo'));
+      return;
+    }
+    const cols = Math.min(vids.length, 2);
+    const cellW = 720;
+    const H = 1280;
+    const W = cellW * cols;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, W, H);
+    vids.slice(0, cols).forEach((v, i) => drawCover(ctx, v, i * cellW, 0, cellW, H));
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Failed to capture photo'))),
+      'image/jpeg',
+      0.95
+    );
+  });
+}
 
 const FRIEND_MESSAGES = [
   'Omg this is so cute!',
@@ -58,6 +100,12 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const [polaroids, setPolaroids] = useState([]);
   const [sinkId, setSinkId] = useState('default');
 
+  // Take Photo (Nano Banana "photo together")
+  const [photoPhase, setPhotoPhase] = useState('idle'); // idle | countdown | composing | result
+  const [photoCountdown, setPhotoCountdown] = useState(0);
+  const [photoResultUrl, setPhotoResultUrl] = useState(null);
+  const [photoError, setPhotoError] = useState(null);
+
   const chatEndRef = useRef(null);
   const nextMsgId = useRef(3);
   const callObjectRef = useRef(null);
@@ -68,9 +116,28 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
   const remoteAudioTrackRef = useRef(null);
   const remoteVideoTrackRef = useRef(null);
 
+  // Photo refs (kept current so the data-channel handler reads fresh values)
+  const photoPhaseRef = useRef('idle');
+  const photoInitiatorRef = useRef(false);
+  const photoBlobRef = useRef(null);
+  const localStreamRef = useRef(null);
+  const lucyStreamRef = useRef(null);
+  const camOnRef = useRef(true);
+  const isSoloRef = useRef(true);
+
+  useEffect(() => { photoPhaseRef.current = photoPhase; }, [photoPhase]);
+  useEffect(() => { localStreamRef.current = localStream; }, [localStream]);
+  useEffect(() => { lucyStreamRef.current = lucyStream; }, [lucyStream]);
+  useEffect(() => { camOnRef.current = camOn; }, [camOn]);
+  useEffect(() => { isSoloRef.current = !remoteStream; }, [remoteStream]);
+
   const addMessage = useCallback((msg) => {
     setMessages(prev => [...prev, { ...msg, id: nextMsgId.current++ }]);
   }, []);
+
+  const addPhotoMessage = useCallback((url) => {
+    addMessage({ type: 'photo', image: url });
+  }, [addMessage]);
 
   const disconnectLucy = useCallback(() => {
     if (lucyConnectionRef.current) {
@@ -323,8 +390,17 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       case 'reaction':
         addMessage({ type: 'friend', text: data.emoji });
         break;
+      case 'photo-start':
+        // Friend started a photo — show the same countdown so you can pose.
+        if (photoPhaseRef.current === 'idle') {
+          photoInitiatorRef.current = false;
+          setPhotoError(null);
+          setPhotoCountdown(5);
+          setPhotoPhase('countdown');
+        }
+        break;
     }
-  }, [products]);
+  }, [products, addMessage]);
 
   useEffect(() => {
     const timer = setTimeout(() => setCountdown(false), 3500);
@@ -485,6 +561,97 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
       sendAppData(callObjectRef.current, { type: 'reaction', emoji: reaction.emoji });
     }
   }, [addMessage]);
+
+  // ============================================
+  // TAKE PHOTO (Nano Banana "photo together")
+  // ============================================
+
+  // One person taps -> both run a 5s countdown, both capture their own frame.
+  const startPhoto = useCallback(() => {
+    if (photoPhaseRef.current !== 'idle') return;
+    photoInitiatorRef.current = true;
+    photoBlobRef.current = null;
+    setPhotoResultUrl(null);
+    setPhotoError(null);
+    if (!isSoloRef.current && callObjectRef.current) {
+      sendAppData(callObjectRef.current, { type: 'photo-start' });
+    }
+    setPhotoCountdown(5);
+    setPhotoPhase('countdown');
+  }, []);
+
+  // Countdown hit 0: the host snaps the on-screen photo; the friend was only posing.
+  const doCapture = useCallback(async () => {
+    if (!photoInitiatorRef.current) {
+      setPhotoPhase('idle');
+      return;
+    }
+    try {
+      const blob = await captureScreenshot();
+      // Stop Lucy now — the frame is captured, so halt the realtime charge.
+      if (lucyConnectionRef.current) {
+        disconnectLucy();
+      }
+      const url = URL.createObjectURL(blob);
+      photoBlobRef.current = blob;
+      setPhotoResultUrl(url);
+      setPhotoPhase('result');
+      addPhotoMessage(url);
+    } catch (e) {
+      console.error('[Photo] capture failed:', e);
+      setPhotoError(e.message || 'Could not capture the photo');
+      setPhotoPhase('result');
+    }
+  }, [disconnectLucy, addPhotoMessage]);
+
+  // Countdown tick
+  useEffect(() => {
+    if (photoPhase !== 'countdown') return;
+    if (photoCountdown <= 0) {
+      doCapture();
+      return;
+    }
+    const t = setTimeout(() => setPhotoCountdown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [photoPhase, photoCountdown, doCapture]);
+
+  const sharePhoto = useCallback(async () => {
+    const blob = photoBlobRef.current;
+    try {
+      if (blob) {
+        const file = new File([blob], 'styleverse.jpg', { type: blob.type || 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'StyleVerse', text: 'Our looks 💚 #StyleVerse' });
+          return;
+        }
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    // Fallback: open the image so it can be long-pressed / saved
+    if (photoResultUrl) window.open(photoResultUrl, '_blank');
+  }, [photoResultUrl]);
+
+  const savePhoto = useCallback(() => {
+    if (!photoResultUrl) return;
+    const a = document.createElement('a');
+    a.href = photoResultUrl;
+    a.download = 'styleverse-photo.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }, [photoResultUrl]);
+
+  const closePhoto = useCallback(() => {
+    setPhotoPhase('idle');
+    setPhotoError(null);
+  }, []);
+
+  const retakePhoto = useCallback(() => {
+    setPhotoPhase('idle');
+    setPhotoError(null);
+    setTimeout(() => startPhoto(), 60);
+  }, [startPhoto]);
 
   const handleEnd = useCallback(() => {
     if (lucyIdleTimerRef.current) {
@@ -727,6 +894,18 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
             </svg>
           )}
         </button>
+        {/* Take photo — compose a shareable photo of both restyled looks */}
+        <button
+          className="call-control-btn call-control-btn--photo"
+          onClick={startPhoto}
+          disabled={photoPhase !== 'idle'}
+          aria-label="Take photo"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+            <circle cx="12" cy="13" r="4" stroke="currentColor" strokeWidth="2"/>
+          </svg>
+        </button>
         {/* Love button — only show when an outfit is selected */}
         {selectedProduct && (
           <button
@@ -775,6 +954,21 @@ export default function ShoppingCall({ brand, sessionId, roomUrl, onEnd }) {
         expanded={shelfExpanded}
         onToggleExpand={setShelfExpanded}
       />
+
+      {/* Take Photo overlay (countdown / composing / result) */}
+      {photoPhase !== 'idle' && (
+        <PhotoBooth
+          phase={photoPhase}
+          countdown={photoCountdown}
+          resultUrl={photoResultUrl}
+          error={photoError}
+          solo={isSolo}
+          onShare={sharePhoto}
+          onSave={savePhoto}
+          onClose={closePhoto}
+          onRetake={retakePhoto}
+        />
+      )}
     </div>
   );
 }

@@ -8,6 +8,9 @@ fal.config({
 
 const LUCY_ENDPOINT = 'decart/lucy2-vton/realtime';
 
+// Nano Banana (Gemini 2.5 Flash Image edit) — composes the shareable "photo together"
+const LUCY_PHOTO_ENDPOINT = 'fal-ai/nano-banana/edit';
+
 const DEFAULT_PROMPT =
   'Substitute the current top with the outfit from the reference image, matching its color, material, and fit';
 
@@ -113,6 +116,46 @@ function injectBandwidthHint(sdp, kbps = 2500) {
     }
   }
   return result.join('\n');
+}
+
+/**
+ * Upload an in-memory image blob (e.g. a captured video frame) to fal storage,
+ * returning a public URL usable as a model input.
+ */
+export async function uploadImageBlob(blob, name = 'frame.jpg') {
+  const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+  return await fal.storage.upload(file);
+}
+
+/**
+ * Compose a shareable "photo together" from one or two restyled frames using
+ * Nano Banana (Gemini 2.5 Flash Image edit). Returns the result image URL.
+ *
+ * @param {string[]} imageUrls - 1 (solo) or 2 (both people) public image URLs
+ * @param {{ solo?: boolean }} opts
+ */
+export async function composeStylePhoto(imageUrls, { solo = false } = {}) {
+  const prompt = solo
+    ? 'Create a polished, editorial full-body fashion photo of the person in the reference image, wearing the exact same outfit. Place them against a stylish, photogenic background with flattering, cohesive lighting. Keep their face, hairstyle and outfit identical to the reference. Sharp, high-quality, magazine look.'
+    : 'Create a polished, editorial full-body fashion photo of the two people from the reference images standing side by side as friends, each wearing the exact same outfit they have on. Place them together against a single stylish, photogenic background with cohesive, flattering lighting. Keep each person\'s face, hairstyle and outfit identical to their reference image. Sharp, high-quality, magazine lookbook style.';
+
+  const result = await fal.subscribe(LUCY_PHOTO_ENDPOINT, {
+    input: {
+      prompt,
+      image_urls: imageUrls,
+      num_images: 1,
+      output_format: 'jpeg',
+    },
+    logs: false,
+  });
+
+  const data = (result && result.data) ? result.data : result;
+  const url =
+    data?.images?.[0]?.url ||
+    data?.image?.url ||
+    (typeof data?.images?.[0] === 'string' ? data.images[0] : null);
+  if (!url) throw new Error('Nano Banana returned no image');
+  return url;
 }
 
 /**

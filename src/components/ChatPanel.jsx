@@ -34,6 +34,11 @@ export default function ChatPanel({ messages, onSend, onReaction, chatEndRef }) 
           <div key={msg.id} className={`chat-msg chat-msg--${msg.type}`}>
             {msg.type === 'system' ? (
               <span className="chat-msg-system">{msg.text}</span>
+            ) : msg.image ? (
+              <div className="chat-msg-photo">
+                <span className="chat-msg-photo-label">📸 Your photo</span>
+                <img src={msg.image} alt="Your StyleVerse photo" loading="lazy" />
+              </div>
             ) : (
               <div className={`chat-msg-bubble chat-msg-bubble--${msg.type}`}>
                 <span className="chat-msg-sender">{msg.type === 'you' ? 'You' : 'Ross'}</span>

@@ -59,6 +59,31 @@
   animation: fadeInUp 0.25s ease-out;
 }
 
+/* Shared "photo together" message */
+.chat-msg-photo {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 80%;
+}
+
+.chat-msg-photo-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.chat-msg-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  display: block;
+}
+
 .chat-msg--system {
   align-items: center;
 }
