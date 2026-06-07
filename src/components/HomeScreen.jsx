@@ -12,7 +12,7 @@ export default function HomeScreen({ onShopWithFriend }) {
       <div className="home-content">
         <div className="home-header">
           <div className="home-logo">
-            <div className="home-logo-icon">🛍️</div>
+            <img className="home-logo-img" src="/logo/styleverse-logo.png" alt="StyleVerse logo" />
             <span className="home-logo-text">StyleVerse</span>
           </div>
           <p className="home-tagline">Shopping together, from anywhere</p>
@@ -55,7 +55,6 @@ export default function HomeScreen({ onShopWithFriend }) {
             <span className="home-cta-icon">🛍️</span>
             <span>Shop with a friend</span>
           </button>
-          <p className="home-hint">No account needed — just share a link</p>
         </div>
 
         <div className="home-features">
